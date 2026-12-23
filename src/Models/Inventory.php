@@ -56,12 +56,18 @@ class Inventory extends Model
 
     public function update(int $id, array $data): void
     {
+        $sets = [];
+        $params = [':id' => $id];
+        foreach ($data as $key => $value) {
+            $sets[] = $key . ' = :' . $key;
+            $params[':' . $key] = $value;
+        }
+        if (empty($sets)) {
+            return;
+        }
         $this->query(
-            "UPDATE inventory SET name = :name, category_id = :category_id, quantity = :quantity,
-             serial_number = :serial_number, acquisition_date = :acquisition_date,
-             item_condition = :item_condition, description = :description
-             WHERE inv_id = :id",
-            array_merge($data, [':id' => $id])
+            "UPDATE inventory SET " . implode(', ', $sets) . " WHERE inv_id = :id",
+            $params
         );
     }
 

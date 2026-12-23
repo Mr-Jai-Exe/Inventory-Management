@@ -49,6 +49,10 @@ $app->post('/admin/users', [\App\Controllers\AdminController::class, 'storeUser'
 $app->post('/admin/users/password', [\App\Controllers\AdminController::class, 'changePassword']);
 $app->post('/admin/users/delete', [\App\Controllers\AdminController::class, 'deleteUser']);
 
+// Distribute (inventory → department/room)
+$app->get('/distribute', [\App\Controllers\DistributeController::class, 'index']);
+$app->post('/distribute', [\App\Controllers\DistributeController::class, 'store']);
+
 // Admin codes (one-time registration / password reset codes)
 $app->get('/admin/codes', [\App\Controllers\AdminController::class, 'codes']);
 $app->post('/admin/codes/generate', [\App\Controllers\AdminController::class, 'generateCode']);

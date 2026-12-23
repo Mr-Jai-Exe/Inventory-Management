@@ -158,5 +158,49 @@ if ($assetId !== '') {
 $r = req('GET', '/manage/disbursed');
 check('GET /manage/disbursed -> 200', $r['code'] === 200);
 
+// ---- Distribute (inventory -> department/room) ----
+$r = req('GET', '/inventory?type=Consumable');
+check('GET /inventory consumables -> 200', $r['code'] === 200);
+preg_match('/href="\/distribute\?inv_id=(\d+)"/', $r['body'], $md);
+$distributeInvId = $md[1] ?? '';
+check('inventory page has Distribute button', $distributeInvId !== '');
+
+if ($distributeInvId !== '') {
+    $r = req('GET', '/distribute?inv_id=' . $distributeInvId);
+    check('GET /distribute -> 200', $r['code'] === 200);
+    check('distribute form renders', strpos($r['body'], 'Distribute Item') !== false);
+    $token = csrf($r['body']);
+    preg_match('/<option value="(\d+)">[^<]*<\/option>/', $r['body'], $mdept);
+    $deptId = $mdept[1] ?? '';
+    preg_match('/<option value="(\d+)">[^<]*<\/option>/', $r['body'], $mroom);
+    $roomId = $mroom[1] ?? '';
+    $r = req('POST', '/distribute', [
+        'csrf_token' => $token, 'inv_id' => $distributeInvId,
+        'department_id' => $deptId, 'room_id' => $roomId,
+        'quantity' => '1', 'date_assigned' => date('Y-m-d'),
+    ]);
+    echo "DEBUG distribute consumable: code=" . $r['code'] . " location=" . var_export($r['location'], true) . " body=" . $r['body'] . "\n";
+    check('POST /distribute consumable -> 302', $r['code'] === 302);
+
+    // Fixed asset distribute
+    $r = req('GET', '/inventory?type=Fixed Asset');
+    preg_match_all('/href="\/distribute\?inv_id=(\d+)"/', $r['body'], $mfids);
+    $fixedInvId = $mfids[1][0] ?? '';
+    if ($fixedInvId !== '') {
+        $r = req('GET', '/distribute?inv_id=' . $fixedInvId);
+        $token = csrf($r['body']);
+        preg_match_all('/<option value="(\d+)">/', $r['body'], $opts);
+        $deptId2 = $opts[1][0] ?? '';
+        $roomId2 = $opts[1][1] ?? '';
+        $r = req('POST', '/distribute', [
+            'csrf_token' => $token, 'inv_id' => $fixedInvId,
+            'department_id' => $deptId2, 'room_id' => $roomId2,
+            'quantity' => '1', 'serial_number' => 'SN-DIST-001',
+            'date_assigned' => date('Y-m-d'),
+        ]);
+        check('POST /distribute fixed asset -> 302', $r['code'] === 302);
+    }
+}
+
 echo "\n$pass passed, $fail failed\n";
 exit($fail === 0 ? 0 : 1);

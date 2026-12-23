@@ -14,7 +14,7 @@
 </div>
 <table>
   <thead>
-    <tr><th>Inv ID</th><th>Name</th><th>Category</th><th>Type</th><th>Qty</th><th>Serial</th><th>Acquired</th><th>Condition</th><th>Description</th></tr>
+    <tr><th>Inv ID</th><th>Name</th><th>Category</th><th>Type</th><th>Qty</th><th>Serial</th><th>Acquired</th><th>Condition</th><th>Description</th><th>Action</th></tr>
   </thead>
   <tbody>
     <?php foreach ($items as $item): ?>
@@ -28,10 +28,15 @@
         <td><?= htmlspecialchars($item['acquisition_date']) ?></td>
         <td><?= htmlspecialchars($item['item_condition']) ?></td>
         <td class="small"><?= htmlspecialchars($item['description'] ?? '-') ?></td>
+        <td>
+          <?php if ((int) $item['quantity'] > 0): ?>
+            <a href="/distribute?inv_id=<?= (int) $item['inv_id'] ?>" class="btn btn-ghost" style="padding:4px 8px; font-size:.8rem;">Distribute</a>
+          <?php endif; ?>
+        </td>
       </tr>
     <?php endforeach; ?>
     <?php if (empty($items)): ?>
-      <tr><td colspan="9">No inventory items.</td></tr>
+      <tr><td colspan="10">No inventory items.</td></tr>
     <?php endif; ?>
   </tbody>
 </table>
