@@ -15,7 +15,20 @@ final class App
     public function __construct(private string $basePath)
     {
         Env::load($this->basePath . '/.env');
+        $this->ensureDatabase();
         session_start();
+    }
+
+    private function ensureDatabase(): void
+    {
+        $path = $this->basePath . '/' . Env::get('DB_PATH', 'database/inventory.sqlite');
+        if (is_file($path)) {
+            return;
+        }
+        $migrate = $this->basePath . '/database/migrate.php';
+        if (is_file($migrate)) {
+            require $migrate;
+        }
     }
 
     public function get(string $path, callable $handler): void
