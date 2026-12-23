@@ -38,6 +38,7 @@ class ManageController extends Controller
             'buildings' => $buildings,
             'rooms' => $rooms,
             'departments' => $departments,
+            'disbursedCount' => (int) $db->query("SELECT COUNT(*) FROM department_assets WHERE status='disbursed'")->fetchColumn(),
             'username' => $this->username(),
             'csrf' => $this->csrfToken(),
         ]);

@@ -1,6 +1,6 @@
 <h2 style="margin-top:0;">Manage Assets</h2>
-<div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-  <a href="/manage/disbursed" class="btn btn-ghost">Disbursed Items</a>
+<div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+  <a href="/manage/disbursed" class="btn btn-ghost">Disbursed Items <span style="background:#dc2626;color:#fff;border-radius:10px;padding:2px 8px;font-size:.75rem;"><?= (int) ($disbursedCount ?? 0) ?></span></a>
   <a href="/manage/condemned" class="btn btn-ghost">Condemned history</a>
 </div>
 <table>
@@ -45,7 +45,7 @@
       </tr>
     <?php endforeach; ?>
     <?php if (empty($assets)): ?>
-      <tr><td colspan="6">No assigned assets.</td></tr>
+      <tr><td colspan="6">No assigned assets. <?php if (($disbursedCount ?? 0) > 0): ?>View <a href="/manage/disbursed">disbursed items</a>.</php><?php endif; ?></td></tr>
     <?php endif; ?>
   </tbody>
 </table>
