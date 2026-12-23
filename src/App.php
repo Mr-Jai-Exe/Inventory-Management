@@ -12,7 +12,7 @@ final class App
     private array $routes = [];
     private array $middleware = [];
 
-    public function __construct(private string $basePath)
+    public function __construct(public string $basePath)
     {
         Env::load($this->basePath . '/.env');
         $this->ensureDatabase();
@@ -31,12 +31,12 @@ final class App
         }
     }
 
-    public function get(string $path, callable $handler): void
+    public function get(string $path, $handler): void
     {
         $this->routes['GET'][$path] = $handler;
     }
 
-    public function post(string $path, callable $handler): void
+    public function post(string $path, $handler): void
     {
         $this->routes['POST'][$path] = $handler;
     }
@@ -69,7 +69,13 @@ final class App
         }
 
         try {
-            $handler();
+            if (is_array($handler)) {
+                [$controller, $method] = $handler;
+                $instance = new $controller($this);
+                $instance->$method($this);
+            } else {
+                $handler($this);
+            }
         } catch (\Throwable $e) {
             http_response_code(500);
             echo '<h1>500 Internal Server Error</h1>';
@@ -100,5 +106,23 @@ final class App
     {
         header('Location: ' . $url);
         exit;
+    }
+
+    public function input(string $key, mixed $default = null): mixed
+    {
+        return $_REQUEST[$key] ?? $default;
+    }
+
+    public function postData(string $key, mixed $default = null): mixed
+    {
+        return $_POST[$key] ?? $default;
+    }
+
+    public function csrfToken(): string
+    {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
     }
 }

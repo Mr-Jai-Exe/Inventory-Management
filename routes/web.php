@@ -45,7 +45,7 @@ $app->post('/category', [\App\Controllers\CategoryController::class, 'store']);
 // Admin
 $app->get('/admin/users', [\App\Controllers\AdminController::class, 'users']);
 $app->post('/admin/users', [\App\Controllers\AdminController::class, 'storeUser']);
-$app->post('/admin/users/{id}/password', [\App\Controllers\AdminController::class, 'changePassword']);
-$app->post('/admin/users/{id}/delete', [\App\Controllers\AdminController::class, 'deleteUser']);
+$app->post('/admin/users/password', [\App\Controllers\AdminController::class, 'changePassword']);
+$app->post('/admin/users/delete', [\App\Controllers\AdminController::class, 'deleteUser']);
 $app->get('/admin/codegen', [\App\Controllers\AdminController::class, 'codegen']);
 $app->post('/admin/codegen', [\App\Controllers\AdminController::class, 'doCodegen']);

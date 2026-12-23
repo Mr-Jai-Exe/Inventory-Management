@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Config\Database;
 use PDO;
+use PDOStatement;
 
 abstract class Model
 {
@@ -26,7 +27,8 @@ abstract class Model
 
     protected function row(string $sql, array $params = []): ?array
     {
-        return $this->query($sql, $params)->fetch();
+        $row = $this->query($sql, $params)->fetch();
+        return $row === false ? null : $row;
     }
 
     protected function rows(string $sql, array $params = []): array

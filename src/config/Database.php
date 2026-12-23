@@ -24,6 +24,16 @@ final class Database
             throw new RuntimeException(sprintf('Unsupported DB_DRIVER: %s', $driver));
         }
 
+        // Resolve a relative DB_PATH against the project root (this file lives at
+        // src/Config/Database.php, so two levels up is the project root) so the
+        // app works no matter what the current working directory is.
+        $isAbsolute = (strlen($path) >= 2 && ctype_alpha($path[0]) && $path[1] === ':')
+            || $path[0] === '/' || $path[0] === '\\';
+        if (!$isAbsolute) {
+            $root = dirname(__DIR__, 2);
+            $path = $root . '/' . $path;
+        }
+
         // PHP 8.6 moved SQLite constants into the Pdo\Sqlite namespace.
         $openFlags = defined('Pdo\Sqlite::OPEN_READWRITE')
             ? Pdo\Sqlite::OPEN_READWRITE | Pdo\Sqlite::OPEN_CREATE
@@ -40,8 +50,13 @@ final class Database
             $openFlagsAttr => $openFlags,
         ];
 
-        self::$pdo = new PDO($dsn, null, null, $options);
-        self::$pdo->exec('PRAGMA foreign_keys = ON');
+        try {
+            self::$pdo = new PDO($dsn, null, null, $options);
+            self::$pdo->exec('PRAGMA foreign_keys = ON');
+        } catch (\Throwable $e) {
+            error_log("DB OPEN FAILED path=$path error=" . $e->getMessage(), 3, __DIR__ . '/dbg.log');
+            throw $e;
+        }
 
         return self::$pdo;
     }
