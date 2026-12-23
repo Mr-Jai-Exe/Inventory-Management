@@ -93,4 +93,24 @@ foreach ($seedCategories as [$itemType, $categoryName]) {
     }
 }
 
+// Seed a few default admin codes (idempotent by code).
+$adminId = (int) $db->query("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1")->fetchColumn() ?? 0;
+$defaultCodes = ['ADMIN001', 'ADMIN002', 'ADMIN003'];
+$expiresAt = date('Y-m-d H:i:s', time() + 3600);
+foreach ($defaultCodes as $code) {
+    $exists = $db->prepare('SELECT 1 FROM admin_codes WHERE code = :c LIMIT 1');
+    $exists->execute([':c' => $code]);
+    if ($exists->fetch() === false) {
+        $db->prepare('INSERT INTO admin_codes (code, status, created_at, expires_at, used_by)
+                      VALUES (:c, :s, :ca, :ea, :ub)')
+            ->execute([
+                ':c' => $code,
+                ':s' => 'available',
+                ':ca' => date('Y-m-d H:i:s'),
+                ':ea' => $expiresAt,
+                ':ub' => $adminId > 0 ? $adminId : null,
+            ]);
+    }
+}
+
 echo "Seed complete.\n";

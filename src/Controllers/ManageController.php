@@ -19,7 +19,16 @@ class ManageController extends Controller
     {
         $this->requireAuth();
 
-        $assets = (new DepartmentAsset())->all();
+        // Only show currently-assigned (not yet disbursed) assets.
+        $db = $this->app->db();
+        $assets = $db->query("
+            SELECT da.*, d.department_name, r.room_name
+            FROM department_assets da
+            LEFT JOIN departments d ON da.department_id = d.department_id
+            LEFT JOIN rooms r ON da.room_id = r.room_id
+            WHERE da.status = 'assigned'
+            ORDER BY da.date_assigned DESC
+        ")->fetchAll();
         $buildings = (new Building())->all();
         $rooms = (new Room())->all();
         $departments = (new Department())->all();
@@ -34,10 +43,63 @@ class ManageController extends Controller
         ]);
     }
 
+    public function disbursed(App $app): void
+    {
+        $this->requireAuth();
+
+        $db = $this->app->db();
+        $history = $db->query("
+            SELECT da.*, d.department_name, r.room_name, u.username AS disbursed_by_name
+            FROM department_assets da
+            LEFT JOIN departments d ON da.department_id = d.department_id
+            LEFT JOIN rooms r ON da.room_id = r.room_id
+            LEFT JOIN users u ON da.disbursed_by = u.id
+            WHERE da.status = 'disbursed'
+            ORDER BY da.disbursed_at DESC
+        ")->fetchAll();
+
+        $this->view('manage/disbursed', [
+            'history' => $history,
+            'username' => $this->username(),
+        ]);
+    }
+
     public function disburse(App $app): void
     {
         $this->requireAuth();
-        $this->moveAsset('Disbursed');
+
+        $deptAssetId = (int) ($this->post('dept_asset_id') ?? 0);
+        $asset = (new DepartmentAsset())->find($deptAssetId);
+        if ($asset === false) {
+            $this->flash('error', 'Asset not found.');
+            $this->redirect('/manage');
+            return;
+        }
+        if ($asset['status'] === 'disbursed') {
+            $this->flash('error', 'Asset already disbursed.');
+            $this->redirect('/manage');
+            return;
+        }
+
+        (new DepartmentAsset())->query(
+            "UPDATE department_assets
+             SET status = 'disbursed', disbursed_at = :da, disbursed_by = :ub
+             WHERE dept_asset_id = :id",
+            [':da' => date('Y-m-d H:i:s'), ':ub' => $this->userId(), ':id' => $deptAssetId]
+        );
+
+        (new TransactionHistory())->create([
+            'inv_id' => $asset['inv_id'],
+            'item_name' => $asset['asset_name'],
+            'serial_number' => $asset['serial_number'],
+            'action_type' => 'Disbursed',
+            'quantity' => 1,
+            'user_id' => $this->userId(),
+            'notes' => 'Asset disbursed.',
+        ]);
+
+        $this->flash('success', 'Asset disbursed.');
+        $this->redirect('/manage');
     }
 
     public function transfer(App $app): void
@@ -113,7 +175,7 @@ class ManageController extends Controller
 
         (new DepartmentAsset())->query(
             "UPDATE department_assets SET department_id = :d, room_id = :r, date_assigned = :da
-             WHERE dept_asset_id = :id",
+             WHERE dept_asset_id = :id AND status = 'assigned'",
             [':d' => $departmentId, ':r' => $roomId, ':da' => $dateAssigned, ':id' => $deptAssetId]
         );
 

@@ -6,6 +6,7 @@ namespace App;
 
 use App\Config\Database;
 use App\Config\Env;
+use PDO;
 
 final class App
 {

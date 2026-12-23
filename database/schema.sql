@@ -44,11 +44,29 @@ CREATE TABLE IF NOT EXISTS department_assets (
   room_id INTEGER,
   date_assigned DATE,
   category_id INTEGER,
+  status VARCHAR(20) DEFAULT 'assigned' CHECK (status IN ('assigned','disbursed')),
+  disbursed_at DATETIME,
+  disbursed_by INTEGER,
   FOREIGN KEY (inv_id) REFERENCES inventory(inv_id),
   FOREIGN KEY (department_id) REFERENCES departments(department_id),
   FOREIGN KEY (room_id) REFERENCES rooms(room_id),
-  FOREIGN KEY (category_id) REFERENCES category(category_id)
+  FOREIGN KEY (category_id) REFERENCES category(category_id),
+  FOREIGN KEY (disbursed_by) REFERENCES users(id)
 );
+
+-- Admin-generated one-time codes (for registration / password reset)
+CREATE TABLE IF NOT EXISTS admin_codes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code VARCHAR(20) NOT NULL UNIQUE,
+  status VARCHAR(20) NOT NULL DEFAULT 'available' CHECK (status IN ('available','used','expired')),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME,
+  used_by INTEGER,
+  FOREIGN KEY (used_by) REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_admin_codes_code ON admin_codes(code);
+CREATE INDEX IF NOT EXISTS idx_admin_codes_status ON admin_codes(status);
 
 -- Transaction history (audit log)
 CREATE TABLE IF NOT EXISTS transaction_history (

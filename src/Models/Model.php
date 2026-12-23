@@ -18,7 +18,7 @@ abstract class Model
         $this->db = Database::connection();
     }
 
-    protected function query(string $sql, array $params = []): PDOStatement
+    public function query(string $sql, array $params = []): PDOStatement
     {
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);

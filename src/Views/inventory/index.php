@@ -24,7 +24,7 @@
         <td><?= htmlspecialchars($item['category_name']) ?></td>
         <td><?= htmlspecialchars($item['item_type']) ?></td>
         <td><?= (int) $item['quantity'] ?></td>
-        <td><?= htmlspecialchars($item['serial_number'] ?? '-') ?></td>
+        <td><?= htmlspecialchars($item['serial_number'] ?? '-') === '' || $item['serial_number'] === null ? 'N/A' : htmlspecialchars($item['serial_number']) ?></td>
         <td><?= htmlspecialchars($item['acquisition_date']) ?></td>
         <td><?= htmlspecialchars($item['item_condition']) ?></td>
         <td class="small"><?= htmlspecialchars($item['description'] ?? '-') ?></td>

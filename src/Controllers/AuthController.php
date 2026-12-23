@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\App;
+use App\Models\AdminCode;
 use App\Models\User;
 
 class AuthController extends Controller
@@ -73,7 +74,7 @@ class AuthController extends Controller
         $username = trim($this->post('username') ?? '');
         $password = $this->post('password') ?? '';
         $confirm = $this->post('confirm_password') ?? '';
-        $adminCode = $this->post('admin_code') ?? '';
+        $adminCode = trim($this->post('admin_code') ?? '');
 
         if ($password !== $confirm) {
             $this->flash('error', 'Passwords do not match.');
@@ -85,7 +86,9 @@ class AuthController extends Controller
             $this->redirect('/register');
             return;
         }
-        if (!self::verifyAdminCode($adminCode)) {
+
+        $codeRecord = (new AdminCode())->findByCode($adminCode);
+        if ($codeRecord === false || $codeRecord['status'] !== 'available') {
             $this->flash('error', 'Invalid or expired admin code.');
             $this->redirect('/register');
             return;
@@ -106,6 +109,12 @@ class AuthController extends Controller
             'role' => 'user',
         ]);
 
+        // Mark the admin code as used by this new user.
+        $newUser = $userModel->findByUsername($username);
+        if ($newUser !== false) {
+            (new AdminCode())->markUsed((int) $codeRecord['id'], (int) $newUser['id']);
+        }
+
         $this->flash('success', 'Account created. You can now log in.');
         $this->redirect('/login');
     }
@@ -121,7 +130,7 @@ class AuthController extends Controller
     public function doForgot(App $app): void
     {
         $username = trim($this->post('username') ?? '');
-        $adminCode = $this->post('admin_code') ?? '';
+        $adminCode = trim($this->post('admin_code') ?? '');
         $newPassword = $this->post('new_password') ?? '';
 
         $user = (new User())->findByUsername($username);
@@ -130,7 +139,9 @@ class AuthController extends Controller
             $this->redirect('/forgot-password');
             return;
         }
-        if (!self::verifyAdminCode($adminCode)) {
+
+        $codeRecord = (new AdminCode())->findByCode($adminCode);
+        if ($codeRecord === false || $codeRecord['status'] !== 'available') {
             $this->flash('error', 'Invalid or expired admin code.');
             $this->redirect('/forgot-password');
             return;
@@ -142,6 +153,8 @@ class AuthController extends Controller
         }
 
         (new User())->updatePassword($user['id'], password_hash($newPassword, PASSWORD_DEFAULT));
+        (new AdminCode())->markUsed((int) $codeRecord['id'], $user['id']);
+
         $this->flash('success', 'Password reset. Log in with your new password.');
         $this->redirect('/login');
     }
@@ -154,31 +167,5 @@ class AuthController extends Controller
         }
         session_destroy();
         $this->redirect('/login');
-    }
-
-    private const string WINDOW_SECRET = 'inventory-admin-code-secret';
-
-    public static function generateAdminCode(): string
-    {
-        return substr(hash('sha256', self::WINDOW_SECRET . '|' . (int) floor(time() / 300)), 0, 6);
-    }
-
-    public static function verifyAdminCode(string $code): bool
-    {
-        if ($code === '') {
-            return false;
-        }
-        $now = (int) floor(time() / 300);
-        foreach ([$now, $now - 1] as $window) {
-            if (hash_equals(self::generateAdminCodeForWindow($window), $code)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static function generateAdminCodeForWindow(int $window): string
-    {
-        return substr(hash('sha256', self::WINDOW_SECRET . '|' . $window), 0, 6);
     }
 }

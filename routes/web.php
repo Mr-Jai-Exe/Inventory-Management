@@ -32,6 +32,7 @@ $app->get('/manage', [\App\Controllers\ManageController::class, 'index']);
 $app->post('/manage/disburse', [\App\Controllers\ManageController::class, 'disburse']);
 $app->post('/manage/transfer', [\App\Controllers\ManageController::class, 'transfer']);
 $app->post('/manage/condemn', [\App\Controllers\ManageController::class, 'condemn']);
+$app->get('/manage/disbursed', [\App\Controllers\ManageController::class, 'disbursed']);
 $app->get('/manage/condemned', [\App\Controllers\ManageController::class, 'condemned']);
 
 // Transactions
@@ -47,5 +48,11 @@ $app->get('/admin/users', [\App\Controllers\AdminController::class, 'users']);
 $app->post('/admin/users', [\App\Controllers\AdminController::class, 'storeUser']);
 $app->post('/admin/users/password', [\App\Controllers\AdminController::class, 'changePassword']);
 $app->post('/admin/users/delete', [\App\Controllers\AdminController::class, 'deleteUser']);
+
+// Admin codes (one-time registration / password reset codes)
+$app->get('/admin/codes', [\App\Controllers\AdminController::class, 'codes']);
+$app->post('/admin/codes/generate', [\App\Controllers\AdminController::class, 'generateCode']);
+$app->post('/admin/codes/delete', [\App\Controllers\AdminController::class, 'deleteCode']);
+
 $app->get('/admin/codegen', [\App\Controllers\AdminController::class, 'codegen']);
 $app->post('/admin/codegen', [\App\Controllers\AdminController::class, 'doCodegen']);

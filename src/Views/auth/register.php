@@ -12,8 +12,8 @@
   <label>Confirm password</label>
   <input name="confirm_password" type="password" required>
   <label>Admin code</label>
-  <input name="admin_code" required placeholder="Ask an admin for the current code">
-  <p class="small">Admin code regenerates every 5 minutes at <a href="/admin/codegen">Admin &rarr; Codegen</a>.</p>
+  <input name="admin_code" required placeholder="Get a code from an admin at Admin &rarr; Admin Codes">
+  <p class="small">Each admin code can be used once and expires after 1 hour.</p>
   <button class="btn" type="submit">Create account</button>
 </form>
 <p class="small"><a href="/login">Already have an account? Log in</a></p>

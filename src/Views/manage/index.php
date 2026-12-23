@@ -1,5 +1,6 @@
 <h2 style="margin-top:0;">Manage Assets</h2>
 <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+  <a href="/manage/disbursed" class="btn btn-ghost">Disbursed Items</a>
   <a href="/manage/condemned" class="btn btn-ghost">Condemned history</a>
 </div>
 <table>
@@ -18,7 +19,6 @@
           <form method="POST" action="/manage/disburse" style="display:inline;" onsubmit="return confirm('Disburse this asset?')">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
             <input type="hidden" name="dept_asset_id" value="<?= (int) $a['dept_asset_id'] ?>">
-            <input type="hidden" name="action_type" value="Disbursed">
             <button class="btn btn-ghost" style="padding:4px 8px; font-size:.8rem;">Disburse</button>
           </form>
           <form method="POST" action="/manage/transfer" style="display:inline;margin-left:4px;" onsubmit="return confirm('Transfer this asset?')">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\App;
+use App\Models\AdminCode;
 use App\Models\User;
 
 class AdminController extends Controller
@@ -97,19 +98,58 @@ class AdminController extends Controller
         $this->redirect('/admin/users');
     }
 
+    // ---- Admin codes ----
+
+    public function codes(App $app): void
+    {
+        $this->requireAdmin();
+
+        (new AdminCode())->expireOld();
+        $codes = (new AdminCode())->all();
+        $this->view('admin/codes', [
+            'codes' => $codes,
+            'username' => $this->username(),
+            'csrf' => $this->csrfToken(),
+        ]);
+    }
+
+    public function generateCode(App $app): void
+    {
+        $this->requireAdmin();
+
+        $code = strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+        (new AdminCode())->createCode($code, 60);
+        $this->flash('success', "Admin code $code created (expires in 1 hour).");
+        $this->redirect('/admin/codes');
+    }
+
+    public function deleteCode(App $app): void
+    {
+        $this->requireAdmin();
+
+        $id = (int) ($this->input('id') ?? 0);
+        $code = (new AdminCode())->find($id);
+        if ($code === false) {
+            $this->flash('error', 'Admin code not found.');
+            $this->redirect('/admin/codes');
+            return;
+        }
+        (new AdminCode())->delete($id);
+        $this->flash('success', 'Admin code deleted.');
+        $this->redirect('/admin/codes');
+    }
+
+    // Legacy codegen kept for compatibility: shows current available codes.
     public function codegen(App $app): void
     {
         $this->requireAdmin();
 
-        $this->view('admin/codegen', [
-            'code' => AuthController::generateAdminCode(),
-            'username' => $this->username(),
-        ]);
+        $this->redirect('/admin/codes');
     }
 
     public function doCodegen(App $app): void
     {
         $this->requireAdmin();
-        $this->redirect('/admin/codegen');
+        $this->redirect('/admin/codes');
     }
 }
