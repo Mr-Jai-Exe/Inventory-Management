@@ -23,4 +23,12 @@ class DatabaseConnectionTest extends PHPUnit\Framework\TestCase
     {
         $this->assertNull((new User())->findByUsername('does-not-exist'));
     }
+
+    public function testUsernameExistsOnlyForExistingUsers(): void
+    {
+        $userModel = new User();
+        $this->assertTrue($userModel->usernameExists('admin'));
+        $this->assertFalse($userModel->usernameExists('does-not-exist'));
+        $this->assertFalse($userModel->usernameExists('another-new-user'));
+    }
 }

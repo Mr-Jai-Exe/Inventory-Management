@@ -47,7 +47,7 @@ class Inventory extends Model
                 ':category_id' => $data['category_id'],
                 ':quantity' => $data['quantity'] ?? 1,
                 ':serial_number' => $data['serial_number'] ?? null,
-                ':acquisition_date' => $data['acquisition_date'],
+                ':acquisition_date' => $data['acquisition_date'] ?? date('Y-m-d'),
                 ':item_condition' => $data['item_condition'] ?? 'Good',
                 ':description' => $data['description'] ?? null,
             ]

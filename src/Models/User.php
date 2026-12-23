@@ -50,6 +50,6 @@ class User extends Model
 
     public function usernameExists(string $username): bool
     {
-        return $this->row("SELECT 1 FROM users WHERE username = :username LIMIT 1", [':username' => $username]) !== false;
+        return $this->row("SELECT 1 FROM users WHERE username = :username LIMIT 1", [':username' => $username]) !== null;
     }
 }

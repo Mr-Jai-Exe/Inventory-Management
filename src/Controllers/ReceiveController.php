@@ -41,6 +41,9 @@ class ReceiveController extends Controller
         $categoryId = (int) ($this->post('category_id') ?? 0);
         $quantity = (int) ($this->post('quantity') ?? 1);
         $serial = trim($this->post('serial_number') ?? '');
+        if ($serial === '') {
+            $serial = null;
+        }
         $acquired = $this->post('acquisition_date') ?? date('Y-m-d');
         $condition = $this->post('item_condition') ?? 'Good';
         $description = trim($this->post('description') ?? '');
