@@ -15,20 +15,20 @@
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <div class="space-y-2">
-            <label class="form-label">Item Type</label>
-            <select name="item_type" class="form-select">
+            <label class="form-label" for="cat-item-type">Item Type</label>
+            <select id="cat-item-type" name="item_type" class="form-select" autocomplete="off">
               <option value="Fixed Asset">Fixed Asset</option>
               <option value="Consumable">Consumable</option>
               <option value="Others">Others</option>
             </select>
           </div>
           <div class="space-y-2">
-            <label class="form-label">Category Name</label>
-            <input name="category_name" type="text" required placeholder="e.g. Laptop" class="form-input">
+            <label class="form-label" for="cat-name">Category Name</label>
+            <input id="cat-name" name="category_name" type="text" required placeholder="e.g. Laptop" class="form-input" autocomplete="off">
           </div>
           <div class="space-y-2">
-            <label class="form-label">Min Threshold</label>
-            <input name="min_threshold" type="number" value="0" min="0" class="form-input">
+            <label class="form-label" for="cat-threshold">Min Threshold</label>
+            <input id="cat-threshold" name="min_threshold" type="number" value="0" min="0" class="form-input" autocomplete="off">
           </div>
           <button type="submit" class="btn-primary px-6 py-2.5 rounded-lg text-sm font-medium">Add Category</button>
         </div>

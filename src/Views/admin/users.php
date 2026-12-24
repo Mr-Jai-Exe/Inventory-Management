@@ -15,24 +15,24 @@
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
           <div class="space-y-2">
-            <label class="form-label">Full Name</label>
-            <input name="fullname" type="text" class="form-input">
+            <label class="form-label" for="admin-fullname">Full Name</label>
+            <input id="admin-fullname" name="fullname" type="text" class="form-input" autocomplete="name">
           </div>
           <div class="space-y-2">
-            <label class="form-label">Email</label>
-            <input name="email" type="email" class="form-input">
+            <label class="form-label" for="admin-email">Email</label>
+            <input id="admin-email" name="email" type="email" class="form-input" autocomplete="email">
           </div>
           <div class="space-y-2">
-            <label class="form-label">Username <span class="text-red-500">*</span></label>
-            <input name="username" type="text" required class="form-input">
+            <label class="form-label" for="admin-username">Username <span class="text-red-500">*</span></label>
+            <input id="admin-username" name="username" type="text" required class="form-input" autocomplete="username">
           </div>
           <div class="space-y-2">
-            <label class="form-label">Password <span class="text-red-500">*</span></label>
-            <input name="password" type="password" required class="form-input">
+            <label class="form-label" for="admin-password">Password <span class="text-red-500">*</span></label>
+            <input id="admin-password" name="password" type="password" required class="form-input" autocomplete="new-password">
           </div>
           <div class="space-y-2">
-            <label class="form-label">Role</label>
-            <select name="role" class="form-select">
+            <label class="form-label" for="admin-role">Role</label>
+            <select id="admin-role" name="role" class="form-select" autocomplete="off">
               <option value="user">User</option>
               <option value="admin">Admin</option>
             </select>
@@ -78,7 +78,7 @@
                   <form method="POST" action="/admin/users/password" class="inline" onsubmit="return confirm('Change password for this user?')">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
-                    <input name="password" type="password" placeholder="New password" class="form-input text-xs p-1.5 border border-gray-200 rounded-md w-32">
+                    <input name="password" type="password" placeholder="New password" class="form-input text-xs p-1.5 border border-gray-200 rounded-md w-32" autocomplete="new-password">
                     <button type="submit" class="btn-primary px-3 py-1.5 rounded-md text-xs font-medium transition-all ml-1">Change</button>
                   </form>
                   <?php if ((int) $u['id'] !== $_SESSION['user_id']): ?>

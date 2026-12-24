@@ -24,7 +24,7 @@ $isActive = function (string $route) use ($uri): bool {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tailwindcss/cdn@3.4.17/dist/tailwind.min.css">
+<link rel="stylesheet" href="https://cdn.tailwindcss.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="/assets/app.css">
 <style>

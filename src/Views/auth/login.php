@@ -17,12 +17,12 @@
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
         <div class="space-y-4">
           <div>
-            <label class="form-label">Username</label>
-            <input name="username" type="text" required placeholder="Enter your username" class="form-input">
+            <label class="form-label" for="login-username">Username</label>
+            <input id="login-username" name="username" type="text" required placeholder="Enter your username" class="form-input" autocomplete="username">
           </div>
           <div>
-            <label class="form-label">Password</label>
-            <input name="password" type="password" required placeholder="Enter your password" class="form-input">
+            <label class="form-label" for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" required placeholder="Enter your password" class="form-input" autocomplete="current-password">
           </div>
         </div>
         <div class="mt-6">
