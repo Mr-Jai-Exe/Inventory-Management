@@ -107,6 +107,8 @@ if ($dept && $room) {
 
 // ---- Receive consumable (serial hidden) ----
 $r = req('GET', '/receive');
+echo "DEBUG receive GET: code=" . $r['code'] . " location=" . var_export($r['location'], true) . " body_len=" . strlen($r['body']) . "\n";
+if ($r['code'] === 500) { echo "DEBUG receive body: " . $r['body'] . "\n"; }
 check('GET /receive -> 200', $r['code'] === 200);
 check('receive page has serial group', strpos($r['body'], 'serialInputs') !== false);
 $token = csrf($r['body']);

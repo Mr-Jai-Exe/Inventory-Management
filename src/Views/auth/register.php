@@ -1,12 +1,12 @@
-<div class="max-w-md mx-auto py-8 sm:px-6 lg:px-8">
-  <div class="card">
-    <div class="p-6">
-      <div class="text-center mb-6">
-        <div class="w-12 h-12 rounded-xl bg-indigo-600 flex items-center justify-center mx-auto mb-3 text-white shadow-md shadow-indigo-200">
-          <i class="bi bi-person-plus"></i>
+<div class="max-w-md mx-auto py-12 sm:px-6 lg:px-8">
+  <div class="card max-w-md mx-auto">
+    <div class="p-8 sm:p-10">
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center mx-auto mb-4 text-white shadow-xl shadow-indigo-200">
+          <i class="bi bi-person-plus text-xl"></i>
         </div>
-        <h2 class="text-2xl font-bold text-gray-900">Create Account</h2>
-        <p class="text-gray-600 text-sm">Join the inventory management system</p>
+        <h2 class="text-2xl font-display font-bold text-gray-900">Create Account</h1>
+        <p class="text-gray-600 text-sm mt-2">Join the inventory management system</p>
       </div>
 
       <?php if (!empty($error)): ?>
@@ -15,7 +15,7 @@
 
       <form method="POST" action="/register">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-        <div class="space-y-4">
+        <div class="space-y-5">
           <div>
             <label class="form-label" for="reg-fullname">Full Name</label>
             <input id="reg-fullname" name="fullname" type="text" required placeholder="John Doe" class="form-input" autocomplete="name">
@@ -42,14 +42,14 @@
             <p class="text-xs text-gray-500 mt-1">Each admin code can be used once and expires after 1 hour.</p>
           </div>
         </div>
-        <div class="mt-6">
-          <button type="submit" class="btn-primary w-full py-2.5 rounded-lg text-sm font-medium shadow-md shadow-indigo-200 hover:shadow-indigo-300 transition-all">
+        <div class="mt-8">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-medium shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition-all">
             Create Account
           </button>
         </div>
       </form>
-      <p class="mt-4 text-sm text-center text-gray-500">
-        Already have an account? <a href="/login" class="font-medium text-indigo-600 hover:text-indigo-500">Sign in</a>
+      <p class="mt-6 text-sm text-center text-gray-500 border-t pt-6">
+        Already have an account? <a href="/login" class="font-medium text-indigo-600 hover:text-indigo-500 transition-colors">Sign in</a>
       </p>
     </div>
   </div>
