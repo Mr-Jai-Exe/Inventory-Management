@@ -1,33 +1,72 @@
-<h2 style="margin-top:0;">Categories</h2>
-<form method="POST" action="/category" style="max-width:460px; margin-bottom:14px;">
-  <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-  <label>Item type</label>
-  <select name="item_type">
-    <option value="Fixed Asset">Fixed Asset</option>
-    <option value="Consumable">Consumable</option>
-    <option value="Others">Others</option>
-  </select>
-  <label style="margin-top:8px;">Category name</label>
-  <input name="category_name" required placeholder="e.g. Laptop">
-  <label style="margin-top:8px;">Min threshold</label>
-  <input name="min_threshold" type="number" value="0" min="0">
-  <button class="btn" type="submit" style="margin-top:8px;">Add category</button>
-</form>
-<table>
-  <thead>
-    <tr><th>#</th><th>Type</th><th>Category</th><th>Min threshold</th></tr>
-  </thead>
-  <tbody>
-    <?php foreach ($categories as $c): ?>
-      <tr>
-        <td><?= (int) $c['category_id'] ?></td>
-        <td><?= htmlspecialchars($c['item_type']) ?></td>
-        <td><?= htmlspecialchars($c['category_name']) ?></td>
-        <td><?= (int) $c['min_threshold'] ?></td>
-      </tr>
-    <?php endforeach; ?>
-    <?php if (empty($categories)): ?>
-      <tr><td colspan="4">No categories.</td></tr>
-    <?php endif; ?>
-  </tbody>
-</table>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Categories</h1>
+    <p class="text-gray-600">Manage inventory categories and thresholds.</p>
+  </div>
+  <a href="/inventory" class="btn-ghost px-4 py-2 rounded-lg text-sm font-medium transition-all">
+    <i class="bi bi-arrow-left"></i> Back to Inventory
+  </a>
+</div>
+
+<div class="max-w-2xl">
+  <div class="card mb-6">
+    <div class="p-6">
+      <form method="POST" action="/category">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div class="space-y-2">
+            <label class="form-label">Item Type</label>
+            <select name="item_type" class="form-select">
+              <option value="Fixed Asset">Fixed Asset</option>
+              <option value="Consumable">Consumable</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="form-label">Category Name</label>
+            <input name="category_name" type="text" required placeholder="e.g. Laptop" class="form-input">
+          </div>
+          <div class="space-y-2">
+            <label class="form-label">Min Threshold</label>
+            <input name="min_threshold" type="number" value="0" min="0" class="form-input">
+          </div>
+          <button type="submit" class="btn-primary px-6 py-2.5 rounded-lg text-sm font-medium">Add Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-gray-200 bg-gray-50">
+            <th class="py-3.5 px-4 text-xs font-semibold text-gray-500 uppercase">ID</th>
+            <th class="py-3.5 px-4 text-xs font-semibold text-gray-500 uppercase">Type</th>
+            <th class="py-3.5 px-4 text-xs font-semibold text-gray-500 uppercase">Category</th>
+            <th class="py-3.5 px-4 text-xs font-semibold text-gray-500 uppercase">Min Threshold</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <?php foreach ($categories as $c): ?>
+            <tr class="table-row-hover">
+              <td class="py-3 px-4 text-gray-600 font-mono text-sm">#<?= (int) $c['category_id'] ?></td>
+              <td class="py-3 px-4 text-gray-600 text-sm">
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
+                  <?= htmlspecialchars($c['item_type']) ?>
+                </span>
+              </td>
+              <td class="py-3 px-4 text-gray-900 font-medium"><?= htmlspecialchars($c['category_name']) ?></td>
+              <td class="py-3 px-4 text-gray-600 text-sm"><?= (int) $c['min_threshold'] ?></td>
+            </tr>
+          <?php endforeach; ?>
+          <?php if (empty($categories)): ?>
+            <tr>
+              <td colspan="4" class="p-8 text-center text-gray-500">No categories found.</td>
+            </tr>
+          <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
