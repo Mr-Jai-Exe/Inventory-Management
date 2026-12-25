@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Config\Database;
-use PDO;
-use PDOStatement;
-
 class User extends Model
 {
     protected string $table = 'users';

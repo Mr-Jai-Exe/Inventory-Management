@@ -82,7 +82,7 @@ class AdminController extends Controller
 
         $id = (int) ($this->input('id') ?? 0);
         $user = (new User())->findById($id);
-        if ($user === false) {
+        if ($user === null) {
             $this->flash('error', 'User not found.');
             $this->redirect('/admin/users');
             return;
@@ -129,7 +129,7 @@ class AdminController extends Controller
 
         $id = (int) ($this->input('id') ?? 0);
         $code = (new AdminCode())->find($id);
-        if ($code === false) {
+        if ($code === null) {
             $this->flash('error', 'Admin code not found.');
             $this->redirect('/admin/codes');
             return;

@@ -16,7 +16,7 @@ class SettingsController extends Controller
         $userId = $this->userId();
         $user = (new User())->findById($userId);
 
-        if ($user === false) {
+        if ($user === null) {
             $this->flash('error', 'User not found.');
             $this->redirect('/logout');
             return;

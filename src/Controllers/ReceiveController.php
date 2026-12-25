@@ -53,7 +53,7 @@ class ReceiveController extends Controller
 
         $catModel = new \App\Models\Category();
         $category = $catModel->find($categoryId);
-        if ($category === false) {
+        if ($category === null) {
             $this->flash('error', 'Invalid category.');
             $this->redirect('/receive');
             return;

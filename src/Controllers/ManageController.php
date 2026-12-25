@@ -75,8 +75,9 @@ class ManageController extends Controller
         $this->requireAuth();
 
         $deptAssetId = (int) ($this->post('dept_asset_id') ?? 0);
-        $asset = (new DepartmentAsset())->find($deptAssetId);
-        if ($asset === false) {
+        $assetModel = new DepartmentAsset();
+        $asset = $assetModel->find($deptAssetId);
+        if ($asset === null) {
             $this->flash('error', 'Asset not found.');
             $this->redirect('/manage');
             return;
@@ -94,7 +95,7 @@ class ManageController extends Controller
         $db = $this->app->db();
         $db->beginTransaction();
         try {
-            $db->query(
+            $assetModel->query(
                 "UPDATE department_assets
                  SET status = 'disbursed', disbursed_at = :da, disbursed_by = :ub
                  WHERE dept_asset_id = :id",
@@ -135,8 +136,9 @@ class ManageController extends Controller
         $reason = trim($this->post('reason') ?? '');
         $permittedBy = trim($this->post('permitted_by') ?? $this->username());
 
-        $asset = (new DepartmentAsset())->find($deptAssetId);
-        if ($asset === false) {
+        $assetModel = new DepartmentAsset();
+        $asset = $assetModel->find($deptAssetId);
+        if ($asset === null) {
             $this->flash('error', 'Asset not found.');
             $this->redirect('/manage');
             return;
@@ -156,7 +158,7 @@ class ManageController extends Controller
                 'status' => 'Under Review',
             ]);
 
-            $db->query("DELETE FROM department_assets WHERE dept_asset_id = :id", [':id' => $deptAssetId]);
+            $assetModel->delete($deptAssetId);
 
             (new TransactionHistory())->create([
                 'item_name' => $asset['asset_name'],
@@ -201,8 +203,9 @@ class ManageController extends Controller
             return;
         }
 
-        $asset = (new DepartmentAsset())->find($deptAssetId);
-        if ($asset === false) {
+        $assetModel = new DepartmentAsset();
+        $asset = $assetModel->find($deptAssetId);
+        if ($asset === null) {
             $this->flash('error', 'Asset not found.');
             $this->redirect('/manage');
             return;
@@ -211,7 +214,7 @@ class ManageController extends Controller
         $db = $this->app->db();
         $db->beginTransaction();
         try {
-            $db->query(
+            $assetModel->query(
                 "UPDATE department_assets SET department_id = :d, room_id = :r, date_assigned = :da
                  WHERE dept_asset_id = :id AND status = 'assigned'",
                 [':d' => $departmentId, ':r' => $roomId, ':da' => $dateAssigned, ':id' => $deptAssetId]

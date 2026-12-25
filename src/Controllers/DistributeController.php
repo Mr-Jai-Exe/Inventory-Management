@@ -17,9 +17,27 @@ class DistributeController extends Controller
     {
         $this->requireAuth();
 
-        $invId = (int) ($this->input('inv_id') ?? 0);
+        $invIdParam = $this->input('inv_id');
+
+        // No item selected (e.g. sidebar "Distribute" nav link):
+        // show an in-stock item picker instead of a broken form.
+        if ($invIdParam === null || $invIdParam === '') {
+            $items = (new Inventory())->all();
+            $inStock = array_values(array_filter(
+                $items,
+                static fn (array $i): bool => (int) $i['quantity'] > 0
+            ));
+
+            $this->view('distribute/select', [
+                'items' => $inStock,
+                'username' => $this->username(),
+            ]);
+            return;
+        }
+
+        $invId = (int) $invIdParam;
         $item = (new Inventory())->find($invId);
-        if ($item === false) {
+        if ($item === null) {
             $this->flash('error', 'Inventory item not found.');
             $this->redirect('/inventory');
             return;
@@ -49,7 +67,7 @@ class DistributeController extends Controller
         $dateAssigned = $this->post('date_assigned') ?? date('Y-m-d');
 
         $item = (new Inventory())->find($invId);
-        if ($item === false) {
+        if ($item === null) {
             $this->flash('error', 'Inventory item not found.');
             $this->redirect('/inventory');
             return;
@@ -77,18 +95,42 @@ class DistributeController extends Controller
         $inventoryModel = new Inventory();
         $txModel = new TransactionHistory();
 
-        if ($isFixedAsset) {
-            $serials = array_filter(array_map('trim', explode(',', $serialNumber)));
-            if (count($serials) !== $quantity) {
-                $this->flash('error', 'Provide exactly ' . $quantity . ' serial number(s) separated by commas.');
-                $this->redirect('/distribute?inv_id=' . $invId);
-                return;
-            }
-            foreach ($serials as $serial) {
+        $db = $this->app->db();
+        $db->beginTransaction();
+        try {
+            if ($isFixedAsset) {
+                $serials = array_values(array_filter(array_map('trim', explode(',', $serialNumber))));
+                if (count($serials) !== $quantity) {
+                    $db->rollBack();
+                    $this->flash('error', 'Provide exactly ' . $quantity . ' serial number(s) separated by commas.');
+                    $this->redirect('/distribute?inv_id=' . $invId);
+                    return;
+                }
+                foreach ($serials as $serial) {
+                    $deptAssetModel->create([
+                        'inv_id' => $invId,
+                        'asset_name' => $item['name'],
+                        'serial_number' => $serial,
+                        'department_id' => $departmentId,
+                        'room_id' => $roomId,
+                        'date_assigned' => $dateAssigned,
+                        'category_id' => $item['category_id'],
+                    ]);
+                    $txModel->create([
+                        'inv_id' => $invId,
+                        'item_name' => $item['name'],
+                        'serial_number' => $serial,
+                        'action_type' => 'Disbursed',
+                        'quantity' => 1,
+                        'user_id' => $this->userId(),
+                        'notes' => 'Distributed to department.',
+                    ]);
+                }
+            } else {
                 $deptAssetModel->create([
                     'inv_id' => $invId,
                     'asset_name' => $item['name'],
-                    'serial_number' => $serial,
+                    'serial_number' => null,
                     'department_id' => $departmentId,
                     'room_id' => $roomId,
                     'date_assigned' => $dateAssigned,
@@ -97,36 +139,23 @@ class DistributeController extends Controller
                 $txModel->create([
                     'inv_id' => $invId,
                     'item_name' => $item['name'],
-                    'serial_number' => $serial,
+                    'serial_number' => null,
                     'action_type' => 'Disbursed',
-                    'quantity' => 1,
+                    'quantity' => $quantity,
                     'user_id' => $this->userId(),
-                    'notes' => 'Distributed to department.',
+                    'notes' => 'Distributed ' . $quantity . ' unit(s) to department.',
                 ]);
             }
+
             $newQty = (int) $item['quantity'] - $quantity;
             $inventoryModel->update($invId, ['quantity' => $newQty]);
-        } else {
-            $deptAssetModel->create([
-                'inv_id' => $invId,
-                'asset_name' => $item['name'],
-                'serial_number' => null,
-                'department_id' => $departmentId,
-                'room_id' => $roomId,
-                'date_assigned' => $dateAssigned,
-                'category_id' => $item['category_id'],
-            ]);
-            $txModel->create([
-                'inv_id' => $invId,
-                'item_name' => $item['name'],
-                'serial_number' => null,
-                'action_type' => 'Disbursed',
-                'quantity' => $quantity,
-                'user_id' => $this->userId(),
-                'notes' => 'Distributed ' . $quantity . ' unit(s) to department.',
-            ]);
-            $newQty = (int) $item['quantity'] - $quantity;
-            $inventoryModel->update($invId, ['quantity' => $newQty]);
+
+            $db->commit();
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
         }
 
         $this->flash('success', 'Item distributed to department.');

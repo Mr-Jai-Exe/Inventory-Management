@@ -24,8 +24,9 @@
             <div>
               <label class="form-label" for="distribute-item">Item Name</label>
               <div class="flex items-center gap-2">
-                <input id="distribute-item" value="<?= htmlspecialchars($item['name']) ?> (<?= htmlspecialchars($item['item_type']) ?>)" readonly class="form-input bg-gray-50 flex-1" autocomplete="off">
-                <span class="text-xs text-gray-500 font-mono">#<?= (int) $item['inv_id'] ?></span>
+                <input id="distribute-item" name="item_name_display" value="<?= htmlspecialchars($item['name']) ?>" readonly class="form-input bg-gray-50 flex-1" autocomplete="off">
+                <span class="badge badge-assigned text-xs uppercase tracking-tighter whitespace-nowrap"><?= htmlspecialchars($item['item_type']) ?></span>
+                <span class="text-xs text-gray-500 font-mono whitespace-nowrap">#<?= (int) $item['inv_id'] ?></span>
               </div>
             </div>
             <div>

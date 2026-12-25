@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\App;
+use App\Models\Category;
 use App\Models\DepartmentAsset;
 use App\Models\Inventory;
 use App\Models\TransactionHistory;

@@ -52,6 +52,9 @@ class AuthController extends Controller
 
         unset($_SESSION['attempts'][$username], $_SESSION['lockout_until'][$username]);
 
+        // Prevent session fixation: rotate the session ID on privilege change.
+        session_regenerate_id(true);
+
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
         $_SESSION['role'] = $user['role'];
