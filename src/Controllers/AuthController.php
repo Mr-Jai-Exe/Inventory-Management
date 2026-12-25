@@ -18,7 +18,9 @@ class AuthController extends Controller
         $this->view('auth/login', [
             'csrf' => $this->csrfToken(),
             'error' => $this->flashMessage('error'),
-        ]);
+            'pageTitle' => 'Welcome Back',
+            'pageSubtitle' => 'Sign in to your inventory account',
+        ], 'auth_layout');
     }
 
     public function doLogin(App $app): void
@@ -64,7 +66,9 @@ class AuthController extends Controller
         $this->view('auth/register', [
             'csrf' => $this->csrfToken(),
             'error' => $this->flashMessage('error'),
-        ]);
+            'pageTitle' => 'Create Account',
+            'pageSubtitle' => 'Join the inventory management system',
+        ], 'auth_layout');
     }
 
     public function doRegister(App $app): void
@@ -124,7 +128,9 @@ class AuthController extends Controller
         $this->view('auth/forgot', [
             'csrf' => $this->csrfToken(),
             'error' => $this->flashMessage('error'),
-        ]);
+            'pageTitle' => 'Reset Password',
+            'pageSubtitle' => 'Enter your username and an admin code',
+        ], 'auth_layout');
     }
 
     public function doForgot(App $app): void

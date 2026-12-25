@@ -15,13 +15,13 @@ abstract class Controller
         $this->app = $app;
     }
 
-    protected function view(string $name, array $data = []): void
+    protected function view(string $name, array $data = [], string $layout = 'layout'): void
     {
         extract($data);
         ob_start();
         require $this->app->basePath . '/src/views/' . $name . '.php';
         $content = ob_get_clean();
-        require $this->app->basePath . '/src/views/layout.php';
+        require $this->app->basePath . '/src/views/' . $layout . '.php';
     }
 
     protected function db(): \PDO
