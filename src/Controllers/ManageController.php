@@ -167,6 +167,12 @@ class ManageController extends Controller
         $roomId = $this->post('room_id') ?? null;
         $dateAssigned = $this->post('date_assigned') ?? date('Y-m-d');
 
+        if ($departmentId === null || $roomId === null) {
+            $this->flash('error', 'Please select both department and room.');
+            $this->redirect('/manage');
+            return;
+        }
+
         $asset = (new DepartmentAsset())->find($deptAssetId);
         if ($asset === false) {
             $this->flash('error', 'Asset not found.');
@@ -187,7 +193,7 @@ class ManageController extends Controller
             'action_type' => $actionType,
             'quantity' => 1,
             'user_id' => $this->userId(),
-            'notes' => 'Moved to dept ' . ($departmentId ?? '-') . ' / room ' . ($roomId ?? '-'),
+            'notes' => 'Moved to dept ' . $departmentId . ' / room ' . $roomId,
         ]);
 
         $this->flash('success', 'Asset ' . strtolower($actionType) . '.');

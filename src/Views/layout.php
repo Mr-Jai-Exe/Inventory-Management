@@ -449,7 +449,7 @@ body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-se
   </div>
 </nav>
 
-<div class="flex h-[calc(100vh-4rem)] overflow-hidden">
+<div class="flex min-h-[calc(100vh-4rem)] overflow-y-auto">
   <aside class="w-64 bg-white border-r border-gray-200 flex flex-col z-20 hidden md:block">
     <div class="p-6 border-b border-gray-100">
       <div class="flex items-center gap-2">
