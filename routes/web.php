@@ -19,6 +19,10 @@ $app->get('/forgot-password', [\App\Controllers\AuthController::class, 'forgot']
 $app->post('/forgot-password', [\App\Controllers\AuthController::class, 'doForgot']);
 $app->get('/logout', [\App\Controllers\AuthController::class, 'logout']);
 
+// Profile & Settings
+$app->get('/profile', [\App\Controllers\ProfileController::class, 'index']);
+$app->get('/settings', [\App\Controllers\SettingsController::class, 'index']);
+
 // Inventory
 $app->get('/inventory', [\App\Controllers\InventoryController::class, 'index']);
 $app->get('/inventory/export', [\App\Controllers\InventoryController::class, 'export']);

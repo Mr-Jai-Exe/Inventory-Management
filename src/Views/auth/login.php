@@ -18,8 +18,4 @@
     <p class="mt-6 text-sm text-center text-gray-500 border-t pt-6">
         Default admin: <span class="text-indigo-600 font-mono text-xs">admin</span> / <span class="text-indigo-600 font-mono text-xs">admin123</span>
     </p>
-    <div class="mt-4 text-sm text-center space-y-2">
-        <p class="text-gray-500">New user? <a href="/register" class="auth-btn-text">Create an account</a> (requires an admin code).</p>
-        <p class="text-gray-500">Forgot password? <a href="/forgot-password" class="auth-btn-text">Reset password</a> (requires an admin code).</p>
-    </div>
 </form>
