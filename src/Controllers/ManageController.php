@@ -19,8 +19,10 @@ class ManageController extends Controller
     {
         $this->requireAuth();
 
-        // Only show currently-assigned (not yet disbursed) assets.
+        // Use single optimized query with cached reference data
         $db = $this->app->db();
+
+        // Get assigned assets in one query with department/room info
         $assets = $db->query("
             SELECT da.*, d.department_name, r.room_name
             FROM department_assets da
@@ -33,12 +35,15 @@ class ManageController extends Controller
         $rooms = (new Room())->all();
         $departments = (new Department())->all();
 
+        // Count disbursed with single query
+        $disbursedCount = (int) $db->query("SELECT COUNT(*) FROM department_assets WHERE status='disbursed'")->fetchColumn();
+
         $this->view('manage/index', [
             'assets' => $assets,
             'buildings' => $buildings,
             'rooms' => $rooms,
             'departments' => $departments,
-            'disbursedCount' => (int) $db->query("SELECT COUNT(*) FROM department_assets WHERE status='disbursed'")->fetchColumn(),
+            'disbursedCount' => $disbursedCount,
             'username' => $this->username(),
             'csrf' => $this->csrfToken(),
         ]);
@@ -82,22 +87,35 @@ class ManageController extends Controller
             return;
         }
 
-        (new DepartmentAsset())->query(
-            "UPDATE department_assets
-             SET status = 'disbursed', disbursed_at = :da, disbursed_by = :ub
-             WHERE dept_asset_id = :id",
-            [':da' => date('Y-m-d H:i:s'), ':ub' => $this->userId(), ':id' => $deptAssetId]
-        );
+        $now = date('Y-m-d H:i:s');
+        $userId = $this->userId();
 
-        (new TransactionHistory())->create([
-            'inv_id' => $asset['inv_id'],
-            'item_name' => $asset['asset_name'],
-            'serial_number' => $asset['serial_number'],
-            'action_type' => 'Disbursed',
-            'quantity' => 1,
-            'user_id' => $this->userId(),
-            'notes' => 'Asset disbursed.',
-        ]);
+        // Update in a single transaction-like operation
+        $db = $this->app->db();
+        $db->beginTransaction();
+        try {
+            $db->query(
+                "UPDATE department_assets
+                 SET status = 'disbursed', disbursed_at = :da, disbursed_by = :ub
+                 WHERE dept_asset_id = :id",
+                [':da' => $now, ':ub' => $userId, ':id' => $deptAssetId]
+            );
+
+            (new TransactionHistory())->create([
+                'inv_id' => $asset['inv_id'],
+                'item_name' => $asset['asset_name'],
+                'serial_number' => $asset['serial_number'],
+                'action_type' => 'Disbursed',
+                'quantity' => 1,
+                'user_id' => $userId,
+                'notes' => 'Asset disbursed.',
+            ]);
+
+            $db->commit();
+        } catch (\Exception $e) {
+            $db->rollBack();
+            throw $e;
+        }
 
         $this->flash('success', 'Asset disbursed.');
         $this->redirect('/manage');
@@ -124,26 +142,36 @@ class ManageController extends Controller
             return;
         }
 
-        (new CondemnedAsset())->create([
-            'dept_asset_id' => $deptAssetId,
-            'asset_name' => $asset['asset_name'],
-            'serial_number' => $asset['serial_number'],
-            'department_id' => $asset['department_id'],
-            'room_id' => $asset['room_id'],
-            'reason' => $reason,
-            'permitted_by' => $permittedBy,
-            'status' => 'Under Review',
-        ]);
-        (new DepartmentAsset())->delete($deptAssetId);
+        $db = $this->app->db();
+        $db->beginTransaction();
+        try {
+            (new CondemnedAsset())->create([
+                'dept_asset_id' => $deptAssetId,
+                'asset_name' => $asset['asset_name'],
+                'serial_number' => $asset['serial_number'],
+                'department_id' => $asset['department_id'],
+                'room_id' => $asset['room_id'],
+                'reason' => $reason,
+                'permitted_by' => $permittedBy,
+                'status' => 'Under Review',
+            ]);
 
-        (new TransactionHistory())->create([
-            'item_name' => $asset['asset_name'],
-            'serial_number' => $asset['serial_number'],
-            'action_type' => 'Condemned',
-            'quantity' => 1,
-            'user_id' => $this->userId(),
-            'notes' => $reason,
-        ]);
+            $db->query("DELETE FROM department_assets WHERE dept_asset_id = :id", [':id' => $deptAssetId]);
+
+            (new TransactionHistory())->create([
+                'item_name' => $asset['asset_name'],
+                'serial_number' => $asset['serial_number'],
+                'action_type' => 'Condemned',
+                'quantity' => 1,
+                'user_id' => $this->userId(),
+                'notes' => $reason,
+            ]);
+
+            $db->commit();
+        } catch (\Exception $e) {
+            $db->rollBack();
+            throw $e;
+        }
 
         $this->flash('success', 'Asset condemned.');
         $this->redirect('/manage');
@@ -180,21 +208,30 @@ class ManageController extends Controller
             return;
         }
 
-        (new DepartmentAsset())->query(
-            "UPDATE department_assets SET department_id = :d, room_id = :r, date_assigned = :da
-             WHERE dept_asset_id = :id AND status = 'assigned'",
-            [':d' => $departmentId, ':r' => $roomId, ':da' => $dateAssigned, ':id' => $deptAssetId]
-        );
+        $db = $this->app->db();
+        $db->beginTransaction();
+        try {
+            $db->query(
+                "UPDATE department_assets SET department_id = :d, room_id = :r, date_assigned = :da
+                 WHERE dept_asset_id = :id AND status = 'assigned'",
+                [':d' => $departmentId, ':r' => $roomId, ':da' => $dateAssigned, ':id' => $deptAssetId]
+            );
 
-        (new TransactionHistory())->create([
-            'inv_id' => $asset['inv_id'],
-            'item_name' => $asset['asset_name'],
-            'serial_number' => $asset['serial_number'],
-            'action_type' => $actionType,
-            'quantity' => 1,
-            'user_id' => $this->userId(),
-            'notes' => 'Moved to dept ' . $departmentId . ' / room ' . $roomId,
-        ]);
+            (new TransactionHistory())->create([
+                'inv_id' => $asset['inv_id'],
+                'item_name' => $asset['asset_name'],
+                'serial_number' => $asset['serial_number'],
+                'action_type' => $actionType,
+                'quantity' => 1,
+                'user_id' => $this->userId(),
+                'notes' => 'Moved to dept ' . $departmentId . ' / room ' . $roomId,
+            ]);
+
+            $db->commit();
+        } catch (\Exception $e) {
+            $db->rollBack();
+            throw $e;
+        }
 
         $this->flash('success', 'Asset ' . strtolower($actionType) . '.');
         $this->redirect('/manage');

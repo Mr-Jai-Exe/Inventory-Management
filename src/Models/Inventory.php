@@ -43,8 +43,8 @@ class Inventory extends Model
             "INSERT INTO inventory (name, category_id, quantity, serial_number, acquisition_date, item_condition, description)
              VALUES (:name, :category_id, :quantity, :serial_number, :acquisition_date, :item_condition, :description)",
             [
-                ':name' => $data['name'],
-                ':category_id' => $data['category_id'],
+                ':name' => $data['name'] ?? '',
+                ':category_id' => $data['category_id'] ?? 0,
                 ':quantity' => $data['quantity'] ?? 1,
                 ':serial_number' => $data['serial_number'] ?? null,
                 ':acquisition_date' => $data['acquisition_date'] ?? date('Y-m-d'),

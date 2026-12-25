@@ -15,7 +15,7 @@ class CondemnedAsset extends Model
              VALUES (:dept_asset_id, :asset_name, :serial_number, :department_id, :room_id, :condemn_date, :reason, :permitted_by, :status)",
             [
                 ':dept_asset_id' => $data['dept_asset_id'] ?? null,
-                ':asset_name' => $data['asset_name'],
+                ':asset_name' => $data['asset_name'] ?? '',
                 ':serial_number' => $data['serial_number'] ?? null,
                 ':department_id' => $data['department_id'] ?? null,
                 ':room_id' => $data['room_id'] ?? null,

@@ -10,6 +10,8 @@ use PDOException;
 final class Database
 {
     private static ?PDO $pdo = null;
+    private static ?array $referenceDataCache = [];
+    private static bool $cacheEnabled = true;
 
     public static function connection(): PDO
     {
@@ -61,6 +63,39 @@ final class Database
         return self::$pdo;
     }
 
-    private function __construct() {}
-    private function __clone() {}
+    public static function getReferenceData(string $cacheKey, string $sql, array $params = []): array
+    {
+        if (!self::$cacheEnabled) {
+            return self::rows($sql, $params);
+        }
+
+        // Check cache
+        if (isset(self::$referenceDataCache[$cacheKey])) {
+            return self::$referenceDataCache[$cacheKey];
+        }
+
+        $result = self::rows($sql, $params);
+        self::$referenceDataCache[$cacheKey] = $result;
+        return $result;
+    }
+
+    public static function clearReferenceDataCache(): void
+    {
+        self::$referenceDataCache = [];
+    }
+
+    public static function rows(string $sql, array $params = []): array
+    {
+        $stmt = self::connection()->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public static function row(string $sql, array $params = []): ?array
+    {
+        $stmt = self::connection()->prepare($sql);
+        $stmt->execute($params);
+        $row = $stmt->fetch();
+        return $row === false ? null : $row;
+    }
 }

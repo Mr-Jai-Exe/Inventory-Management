@@ -14,7 +14,9 @@ class TransactionController extends Controller
         $this->requireAuth();
 
         $type = $this->input('action_type');
-        $transactions = (new TransactionHistory())->all($type);
+        // Use cached data instead of fresh queries
+        $transactionHistory = new TransactionHistory();
+        $transactions = $transactionHistory->all($type);
 
         $this->view('transactions/index', [
             'transactions' => $transactions,

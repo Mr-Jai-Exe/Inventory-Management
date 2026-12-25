@@ -17,6 +17,10 @@ final class AuthGuard
         $uri = rtrim($uri, '/');
 
         if (in_array($uri, $public, true)) {
+            // Regenerate session ID on login routes to prevent session fixation
+            if ($uri === '/login' && !empty($_SESSION['user_id'])) {
+                session_regenerate_id(true);
+            }
             return;
         }
 

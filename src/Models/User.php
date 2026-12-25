@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Config\Database;
+use PDO;
+use PDOStatement;
+
 class User extends Model
 {
     protected string $table = 'users';
@@ -24,8 +28,8 @@ class User extends Model
             "INSERT INTO users (fullname, email, username, password, role)
              VALUES (:fullname, :email, :username, :password, :role)",
             [
-                ':fullname' => $data['fullname'] ?? null,
-                ':email' => $data['email'] ?? null,
+                ':fullname' => $data['fullname'] ?? '',
+                ':email' => $data['email'] ?? '',
                 ':username' => $data['username'],
                 ':password' => $data['password'],
                 ':role' => $data['role'] ?? 'user',

@@ -139,7 +139,8 @@ class AdminController extends Controller
         $this->redirect('/admin/codes');
     }
 
-    // Legacy codegen kept for compatibility: shows current available codes.
+    // ---- Legacy codegen kept for compatibility: shows current available codes ----
+
     public function codegen(App $app): void
     {
         $this->requireAdmin();

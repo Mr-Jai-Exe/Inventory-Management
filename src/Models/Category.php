@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Config\Database;
+use PDO;
+use PDOStatement;
+
 class Category extends Model
 {
     protected string $table = 'category';
@@ -29,8 +33,8 @@ class Category extends Model
             "INSERT INTO category (item_type, category_name, min_threshold)
              VALUES (:item_type, :category_name, :min_threshold)",
             [
-                ':item_type' => $data['item_type'],
-                ':category_name' => $data['category_name'],
+                ':item_type' => $data['item_type'] ?? 'Others',
+                ':category_name' => $data['category_name'] ?? '',
                 ':min_threshold' => $data['min_threshold'] ?? 0,
             ]
         );
@@ -38,10 +42,18 @@ class Category extends Model
 
     public function update(int $id, array $data): void
     {
+        $sets = [];
+        $params = [':id' => $id];
+        foreach ($data as $key => $value) {
+            $sets[] = $key . ' = :' . $key;
+            $params[':' . $key] = $value;
+        }
+        if (empty($sets)) {
+            return;
+        }
         $this->query(
-            "UPDATE category SET item_type = :item_type, category_name = :category_name, min_threshold = :min_threshold
-             WHERE category_id = :id",
-            array_merge($data, [':id' => $id])
+            "UPDATE category SET " . implode(', ', $sets) . " WHERE category_id = :id",
+            $params
         );
     }
 

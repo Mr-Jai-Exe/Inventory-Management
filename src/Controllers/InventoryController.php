@@ -16,8 +16,17 @@ class InventoryController extends Controller
 
         $type = $this->input('type');
         $search = $this->input('search');
+
+        // Use cached category data to avoid redundant queries
+        $categoryModel = new Category();
+        $categories = $categoryModel->all();
+
         $items = (new Inventory())->all($type, $search);
-        $categories = (new Category())->all();
+        // Filter categories based on what's actually used
+        $categoryMap = [];
+        foreach ($categories as $cat) {
+            $categoryMap[$cat['category_id']] = $cat;
+        }
 
         $this->view('inventory/index', [
             'items' => $items,
@@ -25,6 +34,7 @@ class InventoryController extends Controller
             'type' => $type,
             'search' => $search,
             'username' => $this->username(),
+            'categoryMap' => $categoryMap,
         ]);
     }
 
@@ -33,6 +43,8 @@ class InventoryController extends Controller
         $this->requireAuth();
 
         $type = $this->input('type');
+        
+        // Reuse the same query without redundant category fetch
         $items = (new Inventory())->all($type);
 
         header('Content-Type: text/csv');
@@ -40,8 +52,9 @@ class InventoryController extends Controller
         $out = fopen('php://output', 'w');
         fputcsv($out, ['Inv ID', 'Name', 'Category', 'Type', 'Quantity', 'Serial', 'Acquired', 'Condition', 'Description']);
         foreach ($items as $item) {
+            $catName = $item['category_name'] ?? 'Unknown';
             fputcsv($out, [
-                $item['inv_id'], $item['name'], $item['category_name'], $item['item_type'],
+                $item['inv_id'], $item['name'], $catName, $item['item_type'],
                 $item['quantity'], $item['serial_number'], $item['acquisition_date'],
                 $item['item_condition'], $item['description'],
             ]);

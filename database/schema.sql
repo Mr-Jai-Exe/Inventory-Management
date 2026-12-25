@@ -124,8 +124,12 @@ CREATE TABLE IF NOT EXISTS condemned_assets (
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_inventory_category ON inventory(category_id);
 CREATE INDEX IF NOT EXISTS idx_inventory_serial ON inventory(serial_number);
+CREATE INDEX IF NOT EXISTS idx_inventory_type ON inventory(category_id, item_type);
 CREATE INDEX IF NOT EXISTS idx_dept_assets_department ON department_assets(department_id);
 CREATE INDEX IF NOT EXISTS idx_dept_assets_room ON department_assets(room_id);
+CREATE INDEX IF NOT EXISTS idx_dept_assets_inv_id ON department_assets(inv_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_action_date ON transaction_history(action_date);
 CREATE INDEX IF NOT EXISTS idx_transactions_user ON transaction_history(user_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_inv_id ON transaction_history(inv_id);
 CREATE INDEX IF NOT EXISTS idx_rooms_building ON rooms(building_id);
+CREATE INDEX IF NOT EXISTS idx_category_item_type ON category(item_type);

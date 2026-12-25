@@ -15,9 +15,9 @@ class TransactionHistory extends Model
              VALUES (:inv_id, :item_name, :serial_number, :action_type, :quantity, :action_date, :notes, :user_id)",
             [
                 ':inv_id' => $data['inv_id'] ?? null,
-                ':item_name' => $data['item_name'],
+                ':item_name' => $data['item_name'] ?? '',
                 ':serial_number' => $data['serial_number'] ?? null,
-                ':action_type' => $data['action_type'],
+                ':action_type' => $data['action_type'] ?? '',
                 ':quantity' => $data['quantity'] ?? 1,
                 ':action_date' => $data['action_date'] ?? date('Y-m-d H:i:s'),
                 ':notes' => $data['notes'] ?? null,
