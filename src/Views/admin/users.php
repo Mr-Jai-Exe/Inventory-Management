@@ -21,24 +21,24 @@
   <h2 class="card-title" style="margin-bottom:14px;">Add a user</h2>
   <form method="POST" action="/admin/users">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-      <div class="md:col-span-3">
+    <div class="grid cols-12 gap-3 items-end">
+      <div class="col-3">
         <label class="form-label" for="admin-fullname">Full name</label>
         <input id="admin-fullname" name="fullname" type="text" class="form-input" autocomplete="name">
       </div>
-      <div class="md:col-span-3">
+      <div class="col-3">
         <label class="form-label" for="admin-email">Email</label>
         <input id="admin-email" name="email" type="email" class="form-input" autocomplete="email">
       </div>
-      <div class="md:col-span-2">
+      <div class="col-2">
         <label class="form-label" for="admin-username">Username <span class="req">*</span></label>
         <input id="admin-username" name="username" type="text" required class="form-input" autocomplete="username">
       </div>
-      <div class="md:col-span-2">
+      <div class="col-2">
         <label class="form-label" for="admin-password">Password <span class="req">*</span></label>
         <input id="admin-password" name="password" type="password" required class="form-input" autocomplete="new-password">
       </div>
-      <div class="md:col-span-2 flex gap-2 items-end">
+      <div class="col-2 flex gap-2 items-end">
         <div style="flex:1;">
           <label class="form-label" for="admin-role">Role</label>
           <select id="admin-role" name="role" class="form-select" autocomplete="off">
@@ -76,8 +76,8 @@
             <td class="cell-num"><?= htmlspecialchars($u['username']) ?></td>
             <td><span class="badge <?= $u['role'] === 'admin' ? 'badge-disbursed' : '' ?>"><?= htmlspecialchars($u['role']) ?></span></td>
             <td>
-              <div class="flex items-center justify-end gap-1.5" style="flex-wrap:wrap;">
-                <form method="POST" action="/admin/users/password" class="inline flex items-center gap-1.5" onsubmit="return confirm('Change password for this user?')">
+              <div class="flex items-center justify-end gap-1" style="flex-wrap:wrap;">
+                <form method="POST" action="/admin/users/password" class="inline-flex items-center gap-1" onsubmit="return confirm('Change password for this user?')">
                   <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
                   <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
                   <input name="password" type="password" placeholder="New password" class="input-inline" style="width:130px;" autocomplete="new-password">

@@ -11,7 +11,7 @@
 </div>
 
 <!-- Position tiles -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+<div class="grid cols-4 gap-4 mb-7">
   <div class="metric">
     <div class="metric-label">Fixed assets</div>
     <div class="metric-value"><?= (int) $fixed ?></div>
@@ -34,9 +34,9 @@
   </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+<div class="grid cols-3 gap-4">
   <!-- Restock watchlist -->
-  <div class="lg:col-span-1">
+  <div>
     <div class="card" style="height:100%;">
       <div class="card-header">
         <h2 class="card-title">Restock watchlist</h2>
@@ -68,7 +68,7 @@
   </div>
 
   <!-- Recent movements -->
-  <div class="lg:col-span-2">
+  <div class="span-2">
     <div class="card">
       <div class="card-header">
         <h2 class="card-title">Recent movements</h2>

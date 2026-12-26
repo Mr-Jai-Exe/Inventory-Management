@@ -1,6 +1,6 @@
 <form method="POST" action="/register">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-    <div class="space-y-5">
+    <div class="stack">
         <div>
             <label class="auth-form-label" for="reg-fullname">Full Name</label>
             <input id="reg-fullname" name="fullname" type="text" required placeholder="e.g. Maria Santos" class="auth-form-input" autocomplete="name">

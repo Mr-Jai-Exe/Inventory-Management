@@ -15,8 +15,8 @@
 
 <!-- Filters -->
 <div class="card" style="padding:16px 20px; margin-bottom:20px;">
-  <form method="GET" action="/inventory" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-    <div class="md:col-span-3">
+  <form method="GET" action="/inventory" class="grid cols-12 gap-3 items-end">
+    <div class="col-3">
       <label class="form-label" for="filter-type">Item type</label>
       <select id="filter-type" name="type" class="form-select">
         <option value="">All types</option>
@@ -25,11 +25,11 @@
         <option value="Others" <?= ($type ?? '') === 'Others' ? 'selected' : ''; ?>>Others</option>
       </select>
     </div>
-    <div class="md:col-span-4">
+    <div class="col-4">
       <label class="form-label" for="filter-search">Search</label>
       <input id="filter-search" name="search" type="text" placeholder="Name or serial number" value="<?= htmlspecialchars($search ?? '') ?>" class="form-input">
     </div>
-    <div class="md:col-span-5 flex gap-2">
+    <div class="col-5 flex gap-2">
       <button type="submit" class="btn-primary">Apply</button>
       <a href="/inventory" class="btn-ghost">Reset</a>
       <span style="flex:1;"></span>

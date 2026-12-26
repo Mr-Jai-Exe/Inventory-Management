@@ -9,14 +9,14 @@
   </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+<div class="grid cols-5 gap-4">
   <!-- Add category -->
-  <div class="lg:col-span-2">
+  <div class="span-2">
     <div class="card" style="padding:20px;">
       <h2 class="card-title" style="margin-bottom:14px;">Add a category</h2>
       <form method="POST" action="/category">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-        <div class="space-y-4">
+        <div class="stack">
           <div>
             <label class="form-label" for="cat-item-type">Item type</label>
             <select id="cat-item-type" name="item_type" class="form-select" autocomplete="off">
@@ -41,7 +41,7 @@
   </div>
 
   <!-- Category list -->
-  <div class="lg:col-span-3">
+  <div class="span-3">
     <div class="card">
       <div class="card-header">
         <h2 class="card-title">Registered categories</h2>

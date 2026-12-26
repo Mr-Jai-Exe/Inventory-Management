@@ -1,6 +1,6 @@
 <form method="POST" action="/forgot-password">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-    <div class="space-y-5">
+    <div class="stack">
         <div>
             <label class="auth-form-label" for="forgot-username">Username</label>
             <input id="forgot-username" name="username" type="text" required placeholder="Your username" class="auth-form-input" autocomplete="username">

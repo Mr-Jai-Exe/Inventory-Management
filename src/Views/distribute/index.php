@@ -32,7 +32,7 @@
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
       <input type="hidden" name="inv_id" value="<?= (int) $item['inv_id'] ?>">
 
-      <div class="space-y-4">
+      <div class="stack">
         <div>
           <label class="form-label" for="distribute-department">Department <span class="req">*</span></label>
           <select id="distribute-department" name="department_id" required class="form-select" autocomplete="off">

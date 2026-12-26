@@ -15,7 +15,7 @@
 
     <div class="card" style="padding:20px; margin-bottom:16px;">
       <h2 class="card-title" style="margin-bottom:14px;">Item details</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid cols-2 gap-4">
         <div>
           <label class="form-label" for="receive-name">Item name <span class="req">*</span></label>
           <input id="receive-name" name="name" type="text" required placeholder="e.g. Dell Latitude 5430" class="form-input" autocomplete="off">
@@ -45,7 +45,7 @@
     <div id="serialGroup" class="card" style="padding:20px; margin-bottom:16px;">
       <h2 class="card-title" style="margin-bottom:4px;">Serial numbers</h2>
       <p class="form-hint" style="margin:0 0 12px;">One serial per unit for fixed assets; optional for other types.</p>
-      <div id="serialInputs" class="space-y-3">
+      <div id="serialInputs" class="stack-sm">
         <?php $qty = max(1, (int) ($_POST['quantity'] ?? 1)); ?>
         <?php for ($i = 1; $i <= $qty; $i++): ?>
           <input id="receive-serial-<?= $i ?>" name="serial_<?= $i ?>" type="text"
@@ -58,7 +58,7 @@
 
     <div class="card" style="padding:20px; margin-bottom:20px;">
       <h2 class="card-title" style="margin-bottom:14px;">Condition &amp; notes</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid cols-2 gap-4">
         <div>
           <label class="form-label" for="receive-condition">Condition</label>
           <select id="receive-condition" name="item_condition" class="form-select" autocomplete="off">

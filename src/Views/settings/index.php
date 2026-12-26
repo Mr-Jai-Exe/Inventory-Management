@@ -16,7 +16,7 @@
     <form method="POST" action="/admin/users/password">
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
       <input type="hidden" name="id" value="<?= (int) ($user['id'] ?? 0) ?>">
-      <div class="space-y-4">
+      <div class="stack">
         <div>
           <label class="form-label" for="set-current">Current password</label>
           <input id="set-current" type="password" name="current_password" required placeholder="Enter current password" class="form-input" autocomplete="current-password">

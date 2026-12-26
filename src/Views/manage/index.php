@@ -36,13 +36,13 @@
             <td><?= htmlspecialchars($a['room_name'] ?? '—') ?></td>
             <td class="cell-num cell-muted"><?= htmlspecialchars($a['date_assigned'] ?? '—') ?></td>
             <td>
-              <div class="flex items-center justify-end gap-1.5" style="flex-wrap:wrap;">
+              <div class="flex items-center justify-end gap-1" style="flex-wrap:wrap;">
                 <form method="POST" action="/manage/disburse" class="inline" onsubmit="return confirm('Record this asset as disbursed (returned to store disposal)?')">
                   <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
                   <input type="hidden" name="dept_asset_id" value="<?= (int) $a['dept_asset_id'] ?>">
                   <button type="submit" class="btn-ghost btn-sm danger">Disburse</button>
                 </form>
-                <form method="POST" action="/manage/transfer" class="inline flex items-center gap-1.5" onsubmit="return confirm('Transfer this asset to the selected room?')">
+                <form method="POST" action="/manage/transfer" class="inline-flex items-center gap-1" onsubmit="return confirm('Transfer this asset to the selected room?')">
                   <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
                   <input type="hidden" name="dept_asset_id" value="<?= (int) $a['dept_asset_id'] ?>">
                   <select name="department_id" class="input-inline" aria-label="Department">
@@ -59,7 +59,7 @@
                   </select>
                   <button type="submit" class="btn-primary btn-sm">Transfer</button>
                 </form>
-                <form method="POST" action="/manage/condemn" class="inline flex items-center gap-1.5" onsubmit="return confirm('Condemn (write off) this asset?')">
+                <form method="POST" action="/manage/condemn" class="inline-flex items-center gap-1" onsubmit="return confirm('Condemn (write off) this asset?')">
                   <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
                   <input type="hidden" name="dept_asset_id" value="<?= (int) $a['dept_asset_id'] ?>">
                   <input name="reason" type="text" placeholder="Reason" class="input-inline" style="width:96px;" autocomplete="off">
