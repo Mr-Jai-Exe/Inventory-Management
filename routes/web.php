@@ -23,6 +23,10 @@ $app->get('/logout', [\App\Controllers\AuthController::class, 'logout']);
 $app->get('/profile', [\App\Controllers\ProfileController::class, 'index']);
 $app->get('/settings', [\App\Controllers\SettingsController::class, 'index']);
 
+// Help & credits
+$app->get('/help', [\App\Controllers\HelpController::class, 'faq']);
+$app->get('/credits', [\App\Controllers\HelpController::class, 'credits']);
+
 // Inventory
 $app->get('/inventory', [\App\Controllers\InventoryController::class, 'index']);
 $app->get('/inventory/export', [\App\Controllers\InventoryController::class, 'export']);

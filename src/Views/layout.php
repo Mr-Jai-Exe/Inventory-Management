@@ -33,6 +33,10 @@ $navSections['Assets'] = [
     ['/manage', 'bi-arrow-left-right', 'Manage'],
     ['/transactions', 'bi-list-columns-reverse', 'Ledger'],
 ];
+$navSections['Support'] = [
+    ['/help', 'bi-question-circle', 'Help & FAQ'],
+    ['/credits', 'bi-award', 'Credits'],
+];
 
 $renderNav = function (array $sections) use ($isActive): void {
     foreach ($sections as $label => $links) {
