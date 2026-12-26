@@ -10,243 +10,243 @@ unset($_SESSION['flash']['error'], $_SESSION['flash']['success']);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1e293b">
-<title><?= htmlspecialchars($pageTitle ?? 'InventoryHub') ?></title>
+<meta name="theme-color" content="#20231D">
+<title><?= htmlspecialchars($pageTitle ?? 'Stockline') ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="/assets/app.css">
+<script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
+  corePlugins: { preflight: false },
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'system-ui', 'sans-serif'],
-      },
-      colors: {
-        inv: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          900: '#0c4a6e',
-        },
-      },
-      animation: {
-        'slide-in-right': 'slideInRight 0.4s ease-out',
-        'fade-in': 'fadeIn 0.3s ease-out',
-      },
-      keyframes: {
-        slideInRight: {
-          '0%': { transform: 'translateX(100%)', opacity: '0' },
-          '100%': { transform: 'translateX(0)', opacity: '1' },
-        },
-        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+        sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
     },
   },
 }
 </script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
-
-body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-
-.auth-container {
+.auth-shell {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+}
+@media (max-width: 860px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-side { display: none; }
+}
+
+/* Left — ink brand panel */
+.auth-side {
+  background: var(--side-bg);
+  color: var(--side-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 48px;
+}
+.auth-side-brand {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #F3F2ED;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.auth-side-rule { width: 20px; height: 2px; background: #6E9B7E; flex-shrink: 0; }
+.auth-side-sub {
+  margin-top: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--side-muted);
+}
+
+.auth-ledger {
+  border-top: 1px solid var(--side-line);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  line-height: 2.1;
+  color: var(--side-muted);
+}
+.auth-ledger .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px dashed var(--side-line);
+  padding: 2px 0;
+}
+.auth-ledger .row .k { letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; padding-top: 5px; }
+.auth-ledger .row .v { color: #C9C8BF; }
+
+.auth-side-foot {
+  font-size: 11.5px;
+  color: var(--side-muted);
+  max-width: 40ch;
+}
+
+/* Right — paper form */
+.auth-main {
+  background: var(--paper);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 40px 24px;
 }
-
-.auth-panel {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 1.5rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+.auth-card {
   width: 100%;
-  max-width: 440px;
-  animation: slideInRight 0.4s ease-out, fadeIn 0.3s ease-out;
-  overflow: hidden;
+  max-width: 400px;
+}
+.auth-mobile-brand { display: none; }
+@media (max-width: 860px) {
+  .auth-mobile-brand { display: flex; }
 }
 
-.auth-header {
-  padding: 2rem 2rem 1.5rem;
-  text-align: center;
-}
-
-.auth-brand {
-  width: 10rem;
-  height: 3rem;
-  margin: 0 auto 1rem;
-  background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
-  border-radius: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 1.25rem;
-  box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+.auth-card .card {
+  padding: 28px 28px 24px;
 }
 
 .auth-title {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 0.5rem;
-  letter-spacing: -0.025em;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
 }
-
-.auth-subtitle {
-  color: #64748b;
-  font-size: 0.95rem;
-}
-
-.auth-body {
-  padding: 1.5rem 2rem;
-}
-
-.auth-footer {
-  padding: 1.5rem 2rem;
-  border-top: 1px solid #f1f5f9;
-  text-align: center;
-}
+.auth-subtitle { margin-top: 4px; font-size: 13px; color: var(--ink-2); }
 
 .auth-alert {
-  border-left: 4px solid;
-  padding: 0.875rem 1rem;
-  border-radius: 0.75rem;
-  margin-bottom: 1.5rem;
-  animation: slideInRight 0.3s ease-out;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--ink-2);
 }
-.auth-alert-error { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
-.auth-alert-success { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+.auth-alert + .auth-alert { margin-top: 8px; }
+.auth-alert-error { border-left-color: var(--brick); }
+.auth-alert-success { border-left-color: var(--accent); }
 
 .auth-form-label {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 0.375rem;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-bottom: 5px;
 }
-.auth-form-input {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.75rem;
-  font-size: 0.95rem;
-  background: #fff;
-  transition: all 0.2s ease;
-}
-.auth-form-input:focus {
-  border-color: #4f46e5;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
-}
+.auth-form-input,
 .auth-form-select {
   width: 100%;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.75rem;
-  font-size: 0.95rem;
-  background: #fff;
-  transition: all 0.2s ease;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.875rem center;
-  background-size: 1rem;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
+.auth-form-input:focus,
 .auth-form-select:focus {
-  border-color: #4f46e5;
+  border-color: var(--accent);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 0 0 3px rgba(44, 94, 63, 0.12);
 }
 
 .auth-btn-primary {
-  background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
-  color: #fff;
   width: 100%;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border: none;
+  padding: 9px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-s);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 120ms ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
-.auth-btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
-}
-.auth-btn-primary:active {
-  transform: translateY(0);
-}
+.auth-btn-primary:hover { background: #2A2D26; }
 
 .auth-btn-text {
   background: none;
   border: none;
-  color: #4f46e5;
-  font-size: 0.875rem;
+  padding: 0;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
-  transition: all 0.15s ease;
+  text-decoration: none;
 }
-.auth-btn-text:hover {
-  background: #f1f5f9;
-  color: #1e3a8a;
-  text-decoration: underline;
-}
+.auth-btn-text:hover { color: var(--accent-dark); text-decoration: underline; }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+.auth-foot {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-2);
 }
 </style>
 </head>
-<body class="bg-gray-50">
-<div class="auth-container">
-  <div class="auth-panel">
-    <div class="auth-header">
-      <div class="auth-brand">
-        <i class="bi bi-box-seam"></i> InventoryHub
+<body>
+<div class="auth-shell">
+  <div class="auth-side">
+    <div>
+      <div class="auth-side-brand"><span class="auth-side-rule"></span>Stockline</div>
+      <div class="auth-side-sub">Inventory Ledger</div>
+    </div>
+
+    <div class="auth-ledger">
+      <div class="row"><span class="k">Fixed assets</span><span class="v">tagged &amp; traced</span></div>
+      <div class="row"><span class="k">Consumables</span><span class="v">counted by unit</span></div>
+      <div class="row"><span class="k">Movements</span><span class="v">signed to ledger</span></div>
+      <div class="row"><span class="k">Departments</span><span class="v">rooms &amp; custody</span></div>
+    </div>
+
+    <p class="auth-side-foot">Sign in to receive stock, distribute units to departments, and keep the asset ledger current.</p>
+  </div>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <div class="auth-mobile-brand" style="align-items:center;gap:10px;margin-bottom:20px;color:var(--ink);">
+        <span class="auth-side-rule" style="background:var(--accent);"></span>
+        <span style="font-size:17px;font-weight:600;">Stockline</span>
       </div>
-      <h1 class="auth-title"><?= htmlspecialchars($pageTitle ?? 'Sign In') ?></h1>
-      <p class="auth-subtitle"><?= htmlspecialchars($pageSubtitle ?? '') ?></p>
-    </div>
-    <div class="auth-body">
-      <?php if ($flashError): ?>
-        <div class="auth-alert auth-alert-error"><?= htmlspecialchars($flashError) ?></div>
-      <?php endif; ?>
-      <?php if ($flashSuccess): ?>
-        <div class="auth-alert auth-alert-success"><?= htmlspecialchars($flashSuccess) ?></div>
-      <?php endif; ?>
-      <?= $content ?>
-    </div>
-    <div class="auth-footer">
-      <p class="text-sm text-gray-600">
-        Don't have an account? <a href="/register" class="auth-btn-text">Create one</a>
-      </p>
+
+      <div class="card">
+        <h1 class="auth-title"><?= htmlspecialchars($pageTitle ?? 'Sign in') ?></h1>
+        <p class="auth-subtitle"><?= htmlspecialchars($pageSubtitle ?? 'Access the inventory ledger') ?></p>
+
+        <?php if ($flashError): ?>
+          <div class="auth-alert auth-alert-error" style="margin-top:16px;"><i class="bi bi-x-circle"></i><div><?= htmlspecialchars($flashError) ?></div></div>
+        <?php endif; ?>
+        <?php if ($flashSuccess): ?>
+          <div class="auth-alert auth-alert-success" style="margin-top:16px;"><i class="bi bi-check-circle"></i><div><?= htmlspecialchars($flashSuccess) ?></div></div>
+        <?php endif; ?>
+
+        <div style="margin-top:20px;">
+          <?= $content ?>
+        </div>
+      </div>
     </div>
   </div>
 </div>

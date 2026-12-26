@@ -1,77 +1,85 @@
-<div class="max-w-2xl mx-auto">
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-    <div>
-      <h1 class="text-3xl font-display font-bold text-gray-900 mb-1">Categories</h1>
-      <p class="text-gray-600">Manage inventory categories and thresholds.</p>
-    </div>
-    <a href="/inventory" class="btn-ghost px-5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-2">
-      <i class="bi bi-arrow-left"></i> Back to Inventory
-    </a>
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Catalogue</div>
+    <h1 class="page-title">Categories</h1>
+    <p class="page-lede">Group stock by type and set the minimum threshold that triggers a restock alert.</p>
   </div>
+  <div class="page-actions">
+    <a href="/inventory" class="btn-ghost"><i class="bi bi-arrow-left"></i> Stock items</a>
+  </div>
+</div>
 
-  <div class="card">
-    <div class="p-6">
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+  <!-- Add category -->
+  <div class="lg:col-span-2">
+    <div class="card" style="padding:20px;">
+      <h2 class="card-title" style="margin-bottom:14px;">Add a category</h2>
       <form method="POST" action="/category">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-          <div class="space-y-2">
-            <label class="form-label" for="cat-item-type">Item Type</label>
+        <div class="space-y-4">
+          <div>
+            <label class="form-label" for="cat-item-type">Item type</label>
             <select id="cat-item-type" name="item_type" class="form-select" autocomplete="off">
-              <option value="Fixed Asset">Fixed Asset</option>
+              <option value="Fixed Asset">Fixed asset</option>
               <option value="Consumable">Consumable</option>
               <option value="Others">Others</option>
             </select>
           </div>
-          <div class="space-y-2">
-            <label class="form-label" for="cat-name">Category Name</label>
-            <input id="cat-name" name="category_name" type="text" required placeholder="e.g. Laptop" class="form-input" autocomplete="off">
+          <div>
+            <label class="form-label" for="cat-name">Category name <span class="req">*</span></label>
+            <input id="cat-name" name="category_name" type="text" required placeholder="e.g. Laptop, A4 Paper" class="form-input" autocomplete="off">
           </div>
-          <div class="space-y-2">
-            <label class="form-label" for="cat-threshold">Min Threshold</label>
+          <div>
+            <label class="form-label" for="cat-threshold">Minimum threshold</label>
             <input id="cat-threshold" name="min_threshold" type="number" value="0" min="0" class="form-input" autocomplete="off">
+            <p class="form-hint">Consumables at or below this quantity appear on the dashboard watchlist.</p>
           </div>
-          <button type="submit" class="btn-primary px-6 py-3 rounded-xl text-sm font-medium shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition-all">
-            Add Category
-          </button>
+          <button type="submit" class="btn-primary" style="width:100%;">Add category</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="card overflow-hidden mt-6">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse">
-        <thead>
-          <tr class="border-b border-gray-100 bg-gray-50 sticky top-0 z-10">
-            <th class="py-3.5 px-4 text-xs font-semibold text-gray-400 uppercase">ID</th>
-            <th class="py-3.5 px-4 text-xs font-semibold text-gray-400 uppercase">Type</th>
-            <th class="py-3.5 px-4 text-xs font-semibold text-gray-400 uppercase">Category</th>
-            <th class="py-3.5 px-4 text-xs font-semibold text-gray-400 uppercase">Min Threshold</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-          <?php foreach ($categories as $c): ?>
-            <tr class="table-row-hover">
-              <td class="py-3 px-4 text-gray-600 font-mono text-sm">#<?= (int) $c['category_id'] ?></td>
-              <td class="py-3 px-4 text-gray-600 text-sm">
-                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium border border-gray-200">
-                  <i class="bi bi-tag"></i> <?= htmlspecialchars($c['item_type']) ?>
-                </span>
-              </td>
-              <td class="py-3 px-4 text-gray-900 font-medium"><?= htmlspecialchars($c['category_name']) ?></td>
-              <td class="py-3 px-4 text-gray-600 text-sm font-mono"><?= (int) $c['min_threshold'] ?></td>
-            </tr>
-          <?php endforeach; ?>
-          <?php if (empty($categories)): ?>
+  <!-- Category list -->
+  <div class="lg:col-span-3">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Registered categories</h2>
+        <span class="badge"><?= count($categories) ?></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
             <tr>
-              <td colspan="4" class="p-12 text-center text-gray-500">
-                <i class="bi bi-tag text-4xl mb-3 opacity-20"></i>
-                <p class="text-sm font-medium text-gray-900">No categories found.</p>
-              </td>
+              <th>ID</th>
+              <th>Category</th>
+              <th>Type</th>
+              <th style="text-align:right;">Min threshold</th>
             </tr>
-          <?php endif; ?>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <?php foreach ($categories as $c): ?>
+              <tr class="table-row-hover">
+                <td class="cell-id"><?= (int) $c['category_id'] ?></td>
+                <td class="cell-strong"><?= htmlspecialchars($c['category_name']) ?></td>
+                <td><span class="badge"><?= htmlspecialchars($c['item_type']) ?></span></td>
+                <td class="cell-num" style="text-align:right;"><?= (int) $c['min_threshold'] ?></td>
+              </tr>
+            <?php endforeach; ?>
+            <?php if (empty($categories)): ?>
+              <tr>
+                <td colspan="4">
+                  <div class="empty-state">
+                    <i class="bi bi-tags"></i>
+                    <p class="empty-state-title">No categories yet</p>
+                    <p class="empty-state-hint">Create the first category with the form beside this list.</p>
+                  </div>
+                </td>
+              </tr>
+            <?php endif; ?>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
