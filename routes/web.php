@@ -60,6 +60,8 @@ $app->post('/admin/users/delete', [\App\Controllers\AdminController::class, 'del
 // Distribute (inventory → department/room)
 $app->get('/distribute', [\App\Controllers\DistributeController::class, 'index']);
 $app->post('/distribute', [\App\Controllers\DistributeController::class, 'store']);
+$app->get('/distribute/bulk', [\App\Controllers\DistributeController::class, 'bulk']);
+$app->post('/distribute/bulk', [\App\Controllers\DistributeController::class, 'storeBulk']);
 
 // Admin codes (one-time registration / password reset codes)
 $app->get('/admin/codes', [\App\Controllers\AdminController::class, 'codes']);

@@ -23,11 +23,20 @@ class ReceiveController extends Controller
         $buildings = (new Building())->all();
         $rooms = (new Room())->all();
 
+        // ?restock=INV_ID — pre-fill the form from an existing (often
+        // out-of-stock) line so receiving tops it back up.
+        $restockItem = null;
+        $restockId = (int) ($this->input('restock') ?? 0);
+        if ($restockId > 0) {
+            $restockItem = (new Inventory())->find($restockId);
+        }
+
         $this->view('receive/index', [
             'items' => $items,
             'categories' => $categories,
             'buildings' => $buildings,
             'rooms' => $rooms,
+            'restockItem' => $restockItem,
             'username' => $this->username(),
             'csrf' => $this->csrfToken(),
         ]);
@@ -41,7 +50,6 @@ class ReceiveController extends Controller
         $categoryId = (int) ($this->post('category_id') ?? 0);
         $quantity = (int) ($this->post('quantity') ?? 1);
         $acquired = $this->post('acquisition_date') ?? date('Y-m-d');
-        $condition = $this->post('item_condition') ?? 'Good';
         $description = trim($this->post('description') ?? '');
         $actionType = $this->post('action_type') ?? 'Received';
 
@@ -59,6 +67,9 @@ class ReceiveController extends Controller
             return;
         }
         $isFixedAsset = $category['item_type'] === 'Fixed Asset';
+        // Condition is a fixed-asset attribute; consumables and others always
+        // receive the default.
+        $condition = $isFixedAsset ? ($this->post('item_condition') ?? 'Good') : 'Good';
 
         $inventoryModel = new \App\Models\Inventory();
         $txModel = new \App\Models\TransactionHistory();
@@ -112,26 +123,51 @@ class ReceiveController extends Controller
                     ]);
                 }
             } else {
-                // Consumables / others: serial number not applicable.
-                $serial = null;
-                $invId = $inventoryModel->create([
-                    'name' => $name,
-                    'category_id' => $categoryId,
-                    'quantity' => $quantity,
-                    'serial_number' => $serial,
-                    'acquisition_date' => $acquired,
-                    'item_condition' => $condition,
-                    'description' => $description,
-                ]);
-                $txModel->create([
-                    'inv_id' => $invId,
-                    'item_name' => $name,
-                    'serial_number' => $serial,
-                    'action_type' => $actionType,
-                    'quantity' => $quantity,
-                    'user_id' => $this->userId(),
-                    'notes' => 'Received via UI',
-                ]);
+                // Consumables / others: no serials. Receiving an item that is
+                // already in stock (same name + category) restocks that line
+                // instead of creating a duplicate row.
+                if ($quantity < 1) {
+                    $db->rollBack();
+                    $this->flash('error', 'Quantity must be at least 1.');
+                    $this->redirect('/receive');
+                    return;
+                }
+
+                $existing = $inventoryModel->findRowByNameAndCategory($name, $categoryId);
+                if ($existing !== null) {
+                    $invId = (int) $existing['inv_id'];
+                    $newQty = (int) $existing['quantity'] + $quantity;
+                    $inventoryModel->update($invId, ['quantity' => $newQty]);
+                    $txModel->create([
+                        'inv_id' => $invId,
+                        'item_name' => $name,
+                        'serial_number' => null,
+                        'action_type' => $actionType,
+                        'quantity' => $quantity,
+                        'user_id' => $this->userId(),
+                        'notes' => 'Restocked +' . $quantity . ' (now ' . $newQty . ')',
+                    ]);
+                } else {
+                    $serial = null;
+                    $invId = $inventoryModel->create([
+                        'name' => $name,
+                        'category_id' => $categoryId,
+                        'quantity' => $quantity,
+                        'serial_number' => $serial,
+                        'acquisition_date' => $acquired,
+                        'item_condition' => $condition,
+                        'description' => $description,
+                    ]);
+                    $txModel->create([
+                        'inv_id' => $invId,
+                        'item_name' => $name,
+                        'serial_number' => $serial,
+                        'action_type' => $actionType,
+                        'quantity' => $quantity,
+                        'user_id' => $this->userId(),
+                        'notes' => 'Received via UI',
+                    ]);
+                }
             }
 
             $db->commit();

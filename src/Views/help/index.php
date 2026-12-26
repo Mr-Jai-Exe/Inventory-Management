@@ -42,7 +42,7 @@
       </details>
       <details>
         <summary><span class="faq-q">02</span>How do I receive stock?<i class="bi bi-chevron-right faq-caret"></i></summary>
-        <div class="faq-a"><p>Open Receive stock: enter the item name, category, quantity, and acquisition date. For fixed assets, enter one serial number per unit.</p></div>
+        <div class="faq-a"><p>Open Receive stock: enter the item name, category, quantity, and acquisition date. For fixed assets, enter one serial number per unit. Receiving an item that is already in stock — same name and category — adds to its existing line (restock) instead of creating a duplicate; out-of-stock lines also show a Restock button on the stock page.</p></div>
       </details>
       <details>
         <summary><span class="faq-q">03</span>Why does an item appear on the restock watchlist?<i class="bi bi-chevron-right faq-caret"></i></summary>
@@ -62,7 +62,7 @@
     <div class="faq">
       <details>
         <summary><span class="faq-q">01</span>How do I hand out stock?<i class="bi bi-chevron-right faq-caret"></i></summary>
-        <div class="faq-a"><p>From Stock items, use Distribute on any row with quantity on hand. Pick the department and room, then the quantity. Fixed assets need serials matching the quantity, separated by commas.</p></div>
+        <div class="faq-a"><p>From Stock items, use Distribute on any row with quantity on hand. Pick the department and room, then the quantity. Identical fixed assets are grouped — "Lenovo 3" means three units — so you tick exactly which serials to send, or scan their barcodes. Several different items go out in one trip via Distribute → Bulk distribute.</p></div>
       </details>
       <details>
         <summary><span class="faq-q">02</span>Where do distributed items live?<i class="bi bi-chevron-right faq-caret"></i></summary>
@@ -70,7 +70,7 @@
       </details>
       <details>
         <summary><span class="faq-q">03</span>What do Disburse, Transfer, and Condemn mean?<i class="bi bi-chevron-right faq-caret"></i></summary>
-        <div class="faq-a"><p>Disburse closes an assignment and returns the asset to the store. Transfer moves it to a different department or room. Condemn writes the asset off permanently — it asks for a reason and archives the record.</p></div>
+        <div class="faq-a"><p>Disburse closes an assignment and returns the asset to the store. Transfer moves it to a different department or room. Condemn writes a fixed asset off permanently — it asks for a reason and archives the record; only fixed assets can be condemned, consumables are simply disbursed back.</p></div>
       </details>
       <details>
         <summary><span class="faq-q">04</span>Where is the full history?<i class="bi bi-chevron-right faq-caret"></i></summary>

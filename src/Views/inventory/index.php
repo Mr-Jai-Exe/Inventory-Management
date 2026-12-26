@@ -3,7 +3,7 @@
   <div>
     <div class="eyebrow">Stock</div>
     <h1 class="page-title">Stock Items</h1>
-    <p class="page-lede">Every unit received into the store — fixed assets, consumables, and their serials.</p>
+    <p class="page-lede">Every unit received into the store — fixed assets grouped by item, consumables by quantity.</p>
   </div>
   <div class="page-actions">
     <a href="/category" class="btn-ghost"><i class="bi bi-tags"></i> Categories</a>
@@ -44,11 +44,11 @@
     <table class="data-table">
       <thead>
         <tr>
-          <th>ID</th>
+          <?php if ($isAdmin): ?><th>ID</th><?php endif; ?>
           <th>Item</th>
           <th>Category</th>
           <th>Type</th>
-          <th style="text-align:right;">Qty</th>
+          <th style="text-align:right;">Available</th>
           <th>Serial</th>
           <th>Acquired</th>
           <th>Condition</th>
@@ -57,18 +57,41 @@
       </thead>
       <tbody>
         <?php foreach ($items as $item): ?>
+          <?php
+            $isGrouped = (int) ($item['units'] ?? 1) > 1;
+            $serials = trim((string) ($item['serial_number'] ?? ''));
+            $available = (int) $item['quantity'];
+          ?>
           <tr class="table-row-hover">
-            <td class="cell-id"><?= (int) $item['inv_id'] ?></td>
-            <td class="cell-strong"><?= htmlspecialchars($item['name']) ?></td>
+            <?php if ($isAdmin): ?><td class="cell-id"><?= (int) $item['inv_id'] ?></td><?php endif; ?>
+            <td class="cell-strong">
+              <?= htmlspecialchars($item['name']) ?>
+              <?php if ($isGrouped): ?>
+                <span class="badge" style="margin-left:6px;"><?= (int) ($item['units'] ?? 1) ?> line<?= (int) ($item['units'] ?? 1) === 1 ? '' : 's' ?></span>
+              <?php endif; ?>
+            </td>
             <td><span class="chip"><i class="bi bi-tag"></i><?= htmlspecialchars($item['category_name']) ?></span></td>
             <td><span class="badge"><?= htmlspecialchars($item['item_type']) ?></span></td>
-            <td class="cell-num" style="text-align:right;<?= (int) $item['quantity'] === 0 ? 'color:var(--brick);' : '' ?>"><?= (int) $item['quantity'] ?></td>
-            <td class="cell-num"><?php $sn = $item['serial_number'] ?? null; echo $sn === null || $sn === '' ? '<span class="cell-muted">—</span>' : htmlspecialchars($sn); ?></td>
+            <td class="cell-num" style="text-align:right;<?= $available === 0 ? 'color:var(--brick);' : '' ?>">
+              <?= $available ?>
+              <?php if ($isGrouped && $available > 0): ?>
+                <span class="cell-muted" style="font-size:11px;">avail.</span>
+              <?php endif; ?>
+            </td>
+            <td class="cell-num">
+              <?php if ($isGrouped && $item['item_type'] === 'Fixed Asset'): ?>
+                <span class="cell-muted"><?= $available ?> in stock<?php if ($available > 0): ?> — pick units when distributing<?php endif; ?></span>
+              <?php else: ?>
+                <?php $sn = trim((string) ($item['serial_number'] ?? '')); echo $sn === '' ? '<span class="cell-muted">—</span>' : htmlspecialchars($sn); ?>
+              <?php endif; ?>
+            </td>
             <td class="cell-num cell-muted"><?= htmlspecialchars($item['acquisition_date']) ?></td>
             <td><?= htmlspecialchars($item['item_condition']) ?></td>
             <td style="text-align:right;white-space:nowrap;">
-              <?php if ((int) $item['quantity'] > 0): ?>
+              <?php if ($available > 0): ?>
                 <a href="/distribute?inv_id=<?= (int) $item['inv_id'] ?>" class="btn-ghost btn-sm"><i class="bi bi-box-arrow-up-right"></i> Distribute</a>
+              <?php elseif ($isAdmin): ?>
+                <a href="/receive?restock=<?= (int) $item['inv_id'] ?>" class="btn-ghost btn-sm"><i class="bi bi-arrow-repeat"></i> Restock</a>
               <?php else: ?>
                 <span class="cell-muted" style="font-size:12px;">Out of stock</span>
               <?php endif; ?>
@@ -77,7 +100,7 @@
         <?php endforeach; ?>
         <?php if (empty($items)): ?>
           <tr>
-            <td colspan="9">
+            <td colspan="<?= $isAdmin ? 9 : 8 ?>">
               <div class="empty-state">
                 <i class="bi bi-inbox"></i>
                 <p class="empty-state-title">No stock items found</p>

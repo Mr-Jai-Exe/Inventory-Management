@@ -21,7 +21,9 @@ class InventoryController extends Controller
         $categoryModel = new Category();
         $categories = $categoryModel->all();
 
-        $items = (new Inventory())->all($type, $search);
+        // Identical fixed assets (same name + category) collapse into one row
+        // showing the number of available units.
+        $items = (new Inventory())->allGrouped($type, $search);
         // Filter categories based on what's actually used
         $categoryMap = [];
         foreach ($categories as $cat) {

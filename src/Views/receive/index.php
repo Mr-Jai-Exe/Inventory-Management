@@ -13,19 +13,28 @@
   <form method="POST" action="/receive" id="receiveForm">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
 
+    <?php if (!empty($restockItem)): ?>
+      <div class="alert alert-success" style="margin-bottom:16px;">
+        <i class="bi bi-arrow-repeat"></i>
+        <div>Restocking <strong><?= htmlspecialchars($restockItem['name']) ?></strong> — receiving adds to the existing line instead of creating a duplicate.</div>
+      </div>
+    <?php endif; ?>
+
     <div class="card" style="padding:20px; margin-bottom:16px;">
       <h2 class="card-title" style="margin-bottom:14px;">Item details</h2>
       <div class="grid cols-2 gap-4">
         <div>
           <label class="form-label" for="receive-name">Item name <span class="req">*</span></label>
-          <input id="receive-name" name="name" type="text" required placeholder="e.g. Dell Latitude 5430" class="form-input" autocomplete="off">
+          <input id="receive-name" name="name" type="text" required placeholder="e.g. Dell Latitude 5430" class="form-input" autocomplete="off"
+                 value="<?= htmlspecialchars($restockItem['name'] ?? '') ?>">
         </div>
         <div>
           <label class="form-label" for="receive-category">Category <span class="req">*</span></label>
           <select id="receive-category" name="category_id" required class="form-select" onchange="toggleSerialFields()">
             <option value="">Select a category</option>
             <?php foreach ($categories as $cat): ?>
-              <option value="<?= (int) $cat['category_id'] ?>" data-type="<?= htmlspecialchars($cat['item_type']) ?>">
+              <option value="<?= (int) $cat['category_id'] ?>" data-type="<?= htmlspecialchars($cat['item_type']) ?>"
+                <?= !empty($restockItem) && (int) $restockItem['category_id'] === (int) $cat['category_id'] ? 'selected' : ''; ?>>
                 <?= htmlspecialchars($cat['category_name']) ?> — <?= htmlspecialchars($cat['item_type']) ?>
               </option>
             <?php endforeach; ?>
@@ -59,13 +68,14 @@
     <div class="card" style="padding:20px; margin-bottom:20px;">
       <h2 class="card-title" style="margin-bottom:14px;">Condition &amp; notes</h2>
       <div class="grid cols-2 gap-4">
-        <div>
+        <div id="conditionGroup">
           <label class="form-label" for="receive-condition">Condition</label>
           <select id="receive-condition" name="item_condition" class="form-select" autocomplete="off">
             <option value="Good">Good</option>
             <option value="Repaired">Repaired</option>
             <option value="Under Review">Under review</option>
           </select>
+          <p class="form-hint">Tracked for fixed assets only.</p>
         </div>
         <div>
           <label class="form-label" for="receive-description">Description</label>
@@ -91,11 +101,15 @@ function categoryItemType() {
 function toggleSerialFields() {
   const type = categoryItemType();
   const serialGroup = document.getElementById('serialGroup');
+  const conditionGroup = document.getElementById('conditionGroup');
   if (type === 'Consumable') {
     serialGroup.style.display = 'none';
+    conditionGroup.style.display = 'none';
   } else {
     serialGroup.style.display = 'block';
     generateSerialInputs();
+    // Condition applies to fixed assets only.
+    conditionGroup.style.display = (type === 'Fixed Asset') ? 'block' : 'none';
   }
 }
 

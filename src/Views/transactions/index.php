@@ -1,4 +1,4 @@
-<?php $current = $type ?? ''; ?>
+<?php $current = $type ?? ''; $isAdmin = ($_SESSION['role'] ?? '') === 'admin'; ?>
 <div class="page-head">
   <div>
     <div class="eyebrow">Audit</div>
@@ -23,7 +23,7 @@
     <table class="data-table">
       <thead>
         <tr>
-          <th>ID</th>
+          <?php if ($isAdmin): ?><th>ID</th><?php endif; ?>
           <th>Item</th>
           <th>Serial</th>
           <th>Action</th>
@@ -36,7 +36,7 @@
       <tbody>
         <?php foreach ($transactions as $t): ?>
           <tr class="table-row-hover">
-            <td class="cell-id"><?= (int) $t['trans_id'] ?></td>
+            <?php if ($isAdmin): ?><td class="cell-id"><?= (int) $t['trans_id'] ?></td><?php endif; ?>
             <td class="cell-strong"><?= htmlspecialchars($t['item_name'] ?? '—') ?></td>
             <td class="cell-num"><?= htmlspecialchars($t['serial_number'] ?? '—') ?></td>
             <td><span class="badge badge-<?= strtolower(htmlspecialchars($t['action_type'])) ?>"><?= htmlspecialchars($t['action_type']) ?></span></td>
@@ -48,7 +48,7 @@
         <?php endforeach; ?>
         <?php if (empty($transactions)): ?>
           <tr>
-            <td colspan="8">
+            <td colspan="<?= $isAdmin ? 8 : 7 ?>">
               <div class="empty-state">
                 <i class="bi bi-journal-x"></i>
                 <p class="empty-state-title">No movements on record</p>

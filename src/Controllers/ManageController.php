@@ -19,18 +19,38 @@ class ManageController extends Controller
     {
         $this->requireAuth();
 
-        // Use single optimized query with cached reference data
         $db = $this->app->db();
 
-        // Get assigned assets in one query with department/room info
-        $assets = $db->query("
-            SELECT da.*, d.department_name, r.room_name
+        // Filters: department, item type, and name/serial search.
+        $filterDept = $this->input('department');
+        $filterType = $this->input('type');
+        $filterSearch = $this->input('search');
+
+        $sql = "
+            SELECT da.*, d.department_name, r.room_name, c.item_type, c.category_name
             FROM department_assets da
             LEFT JOIN departments d ON da.department_id = d.department_id
             LEFT JOIN rooms r ON da.room_id = r.room_id
+            LEFT JOIN category c ON da.category_id = c.category_id
             WHERE da.status = 'assigned'
-            ORDER BY da.date_assigned DESC
-        ")->fetchAll();
+        ";
+        $params = [];
+        if ($filterDept !== null && $filterDept !== '') {
+            $sql .= " AND da.department_id = :dept";
+            $params[':dept'] = (int) $filterDept;
+        }
+        if ($filterType !== null && $filterType !== '') {
+            $sql .= " AND c.item_type = :type";
+            $params[':type'] = $filterType;
+        }
+        if ($filterSearch !== null && $filterSearch !== '') {
+            $sql .= " AND (da.asset_name LIKE :search OR da.serial_number LIKE :search)";
+            $params[':search'] = '%' . $filterSearch . '%';
+        }
+        $sql .= " ORDER BY da.date_assigned DESC";
+
+        // Get assigned assets in one prepared query with department/room/type info
+        $assets = (new DepartmentAsset())->query($sql, $params)->fetchAll();
         $buildings = (new Building())->all();
         $rooms = (new Room())->all();
         $departments = (new Department())->all();
@@ -44,6 +64,9 @@ class ManageController extends Controller
             'rooms' => $rooms,
             'departments' => $departments,
             'disbursedCount' => $disbursedCount,
+            'filterDept' => $filterDept,
+            'filterType' => $filterType,
+            'filterSearch' => $filterSearch,
             'username' => $this->username(),
             'csrf' => $this->csrfToken(),
         ]);
@@ -140,6 +163,17 @@ class ManageController extends Controller
         $asset = $assetModel->find($deptAssetId);
         if ($asset === null) {
             $this->flash('error', 'Asset not found.');
+            $this->redirect('/manage');
+            return;
+        }
+
+        // Condemn is a fixed-asset write-off. Consumables are written off by
+        // quantity through disburse instead.
+        $category = $asset['category_id'] !== null
+            ? (new \App\Models\Category())->find((int) $asset['category_id'])
+            : null;
+        if ($category === null || $category['item_type'] !== 'Fixed Asset') {
+            $this->flash('error', 'Only fixed assets can be condemned.');
             $this->redirect('/manage');
             return;
         }
